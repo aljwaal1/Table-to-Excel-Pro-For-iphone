@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium', args:['--no-sandbox']});
   try {
-    const page = await browser.newPage({viewport:{width:320,height:680}});
+    const context = await browser.newContext({viewport:{width:320,height:680}});
+    const page = await context.newPage();
     page.setDefaultTimeout(2500);
     await page.route(/cdn\.jsdelivr\.net/, route => route.abort());
     await page.goto(process.env.URL);
