@@ -35,7 +35,7 @@ body{background:radial-gradient(ellipse at 95% 0,#d7f2ec,transparent 55%),#f4f8f
 #manualText{display:block;width:100%;min-height:98px;margin:6px 0 8px;border:1px solid var(--line);border-radius:11px;padding:10px;font:inherit;font-size:16px}
 .tablebox{overscroll-behavior:contain;max-height:52vh;scrollbar-width:thin}.tablebox table{min-width:100%;table-layout:auto}.tablebox tbody tr:nth-child(even){background:#f1f7f5}th,td{font-size:16px;min-width:84px;max-width:200px;overflow-wrap:anywhere}th:empty::before,td:empty::before{content:' '}
 .editor-more{margin-top:10px}.editor-more summary{cursor:pointer;font-weight:750;padding-block:8px}.editor-more .row>button{min-height:44px}
-[hidden]{display:none!important}#exportStatus:empty{display:none}:focus-visible{outline:3px solid #0f766e;outline-offset:2px}
+.excel-review{display:grid;gap:6px;margin-block:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#f4faf8}.excel-review label{font-weight:700}.excel-review select{font:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:10px;padding:6px;color:var(--ink);background:white}.excel-review p{margin:0}[hidden]{display:none!important}#exportStatus:empty{display:none}:focus-visible{outline:3px solid #0f766e;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 
 [data-table-active]{outline:2px solid #0f766e;outline-offset:-2px}.selection-status{margin:.55rem 0}
@@ -56,7 +56,7 @@ body{background:radial-gradient(ellipse at 95% 0,#d7f2ec,transparent 55%),#f4f8f
 <div class="small"><label><input id="retainDraft" type="checkbox"> تذكّر الجدول الحالي على هذا الجهاز</label><p id="draftStatus" role="status" aria-live="polite">اختياري. لا يُحفظ الملف الأصلي أو الصورة.</p></div>
 <div id="editor" hidden><div class="editor-actions"><button class="good" onclick="addRow()">+ صف</button><button class="good" onclick="addCol()">+ عمود</button><button class="light" id="deleteRow" onclick="deleteSelection('row')" disabled>حذف الصف المحدد</button><button class="light" id="deleteColumn" onclick="deleteSelection('column')" disabled>حذف العمود المحدد</button><button class="secondary" id="undoDeletion" onclick="undoDeletion()" disabled>تراجع عن الحذف</button></div><p id="tableHelp" class="small">اضغط خلية لتعديلها أو تحديد صفها وعمودها. يبقى صف العناوين محفوظًا عند حذف صف.</p><div class="small selection-status" role="status" id="tableSelection">اختر خلية من الجدول.</div><div class="tablebox" role="region" aria-label="الجدول القابل للتعديل" tabindex="0"><table id="dataTable" aria-describedby="tableHelp"><thead></thead><tbody></tbody></table></div>
 <details class="editor-more"><summary>خيارات الجدول</summary><div class="row"><button class="secondary" onclick="smartFix()">تنظيف تنسيق النص والأرقام</button><button class="danger" onclick="clearAll()">مسح العمل الحالي</button></div></details></div></section>
-<section class="card" aria-labelledby="exportTitle"><h2 id="exportTitle">3. احفظ النتيجة</h2><p class="small">ملف Excel قابل للتعديل. البيانات المُستوردة تُحفظ كما ظهرت في المعاينة.</p><div class="export-actions"><button id="exportExcel" onclick="exportXLSX()" disabled>تنزيل Excel</button><button id="exportCsv" class="secondary" onclick="exportCSV()" disabled>CSV</button><button id="copyButton" class="light" onclick="copyTable()" disabled>نسخ</button></div><div id="exportStatus" role="status" aria-live="polite" class="small"></div></section>
+<section class="card" aria-labelledby="exportTitle"><h2 id="exportTitle">3. احفظ النتيجة</h2><p class="small">راجع كيف ستظهر القيم في Excel قبل التنزيل.</p><div id="excelReview" class="excel-review" hidden><label for="excelMode">طريقة حفظ الخلايا في Excel</label><select id="excelMode"><option value="auto">أرقام عند الإمكان</option><option value="text">كل الخلايا نصًا</option></select><p id="excelPreview" class="small" role="status"></p></div><div class="export-actions"><button id="exportExcel" onclick="exportXLSX()" disabled>تنزيل Excel</button><button id="exportCsv" class="secondary" onclick="exportCSV()" disabled>CSV</button><button id="copyButton" class="light" onclick="copyTable()" disabled>نسخ</button></div><div id="exportStatus" role="status" aria-live="polite" class="small"></div></section>
 <details class="card app-help"><summary>استخدام التطبيق على iPhone وبدون اتصال</summary><p class="small">من Safari اختر «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». بعد تحميل التطبيق أول مرة، يمكنك إدخال النص وتصديره بصيغة CSV دون اتصال. قراءة الملفات والصور وتصدير Excel قد تحتاج اتصالًا لتحميل المحركات. لا تُرفع ملفاتك إلى خادم التحويل ولا يوجد تنبيه في الخلفية لهذا التطبيق.</p></details>
 </div>
 <script async src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script async src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
@@ -117,6 +117,17 @@ function scalar(value){
   const n=Number(source);
   return Number.isFinite(n)&&String(n)===source&&source.replace(/[-.]/g,'').length<=15?n:source;
 }
+function excelRows(table,allText){
+  return table.map((row,i)=>row.map(value=>allText||!i?String(value??''):scalar(value)));
+}
+function excelPreview(table){
+  let numbers=0,textLikeNumbers=0;
+  for(let i=1;i<table.length;i++)for(const value of table[i]){
+    if(typeof scalar(value)==='number')numbers++;
+    else if(/^[+-]?(?:\d[\d.,]*|[.,]\d+)$/.test(normalizeDigits(value).trim()))textLikeNumbers++;
+  }
+  return {numbers,textLikeNumbers};
+}
 function syncEditor(message){
   $('deleteRow').disabled=processing||!activeCell||activeCell.row===0;
   $('deleteColumn').disabled=processing||!activeCell||(rows[0]?.length||0)<2;
@@ -172,7 +183,12 @@ function stats(){
   }
   $('rowsStat').textContent=body.length;$('colsStat').textContent=cols;
   $('numsStat').textContent=nums;$('emptyStat').textContent=empty;
+  const {numbers,textLikeNumbers}=excelPreview(rows);
+  $('excelPreview').textContent=$('excelMode').value==='text'
+    ?'ستُحفظ كل الخلايا كنص كما تظهر في الجدول، حتى الأرقام. لا يؤثر هذا الخيار على CSV.'
+    :numbers+' خلية تُحفظ كرقم · '+textLikeNumbers+' خلية تشبه الأرقام تُحفظ كنص لحماية صيغتها (مثل 0012).';
   const hasData=rows.some(r=>r.some(v=>String(v??'').trim()));
+  $('excelReview').hidden=!hasData;
   for(const id of ['exportExcel','exportCsv','copyButton']) $(id).disabled=!hasData;
 }
 function csvRows(text){
@@ -258,10 +274,11 @@ function parseManual(){
   try{acceptRows(tableFromText($('manualText').value,{inferHeader:true}),'تم تحويل النص إلى جدول. راجع النتائج قبل التصدير.','لا يوجد نص جدولي قابل للتحويل.')}
   catch(e){setStatus('لم يُقرأ النص: '+e.message)}
 }
+$('excelMode').addEventListener('change',()=>{setExportStatus('');stats()});
 function exportXLSX(){
   try{
     if(!globalThis.XLSX)throw new Error('لم يتم تحميل محرك Excel. أعد الاتصال، أو صدّر CSV.');
-    const ws=XLSX.utils.aoa_to_sheet(rows.map((r,ri)=>r.map(v=>ri?scalar(v):String(v??''))));
+    const ws=XLSX.utils.aoa_to_sheet(excelRows(rows,$('excelMode').value==='text'));
     const range=XLSX.utils.decode_range(ws['!ref']||'A1');
     ws['!cols']=Array.from({length:range.e.c+1},(_,c)=>({wch:rows.reduce((w,row)=>Math.max(w,Math.min(48,String(row[c]??'').length+2)),12)}));
     ws['!autofilter']={ref:XLSX.utils.encode_range(range)};
