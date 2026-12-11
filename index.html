@@ -52,17 +52,54 @@ body{background:radial-gradient(ellipse at 95% 0,#d7f2ec,transparent 55%),#f4f8f
 <div id="status" class="status" role="status" aria-live="polite">اختر صورة للبدء، أو اختر مصدرًا آخر.</div></section>
 <section class="card" aria-labelledby="editorTitle"><h2 id="editorTitle">2. راجع الجدول</h2><div class="grid"><div class="stat"><b id="rowsStat">0</b><span>صفوف</span></div><div class="stat"><b id="colsStat">0</b><span>أعمدة</span></div><div class="stat"><b id="numsStat">0</b><span>أرقام</span></div><div class="stat"><b id="emptyStat">0</b><span>فراغات</span></div></div>
 <div id="emptyTable" class="empty-table"><strong>لا يوجد جدول بعد</strong><p class="small">استخرج البيانات أولًا، أو ابدأ بجدول فارغ.</p><button class="secondary" onclick="startEmpty()">ابدأ جدولًا فارغًا</button></div>
+<div class="small"><label><input id="retainDraft" type="checkbox"> تذكّر الجدول الحالي على هذا الجهاز</label><p id="draftStatus" role="status" aria-live="polite">اختياري. لا يُحفظ الملف الأصلي أو الصورة.</p></div>
 <div id="editor" hidden><div class="editor-actions"><button class="good" onclick="addRow()">+ صف</button><button class="good" onclick="addCol()">+ عمود</button><button class="light" onclick="delRow()">حذف صف</button><button class="light" onclick="delCol()">حذف عمود</button></div><p id="tableHelp" class="small">اضغط خلية لتعديلها. اسحب داخل الجدول لرؤية باقي الأعمدة.</p><div class="tablebox" role="region" aria-label="الجدول القابل للتعديل" tabindex="0"><table id="dataTable" aria-describedby="tableHelp"><thead></thead><tbody></tbody></table></div>
 <details class="editor-more"><summary>خيارات الجدول</summary><div class="row"><button class="secondary" onclick="smartFix()">تنظيف تنسيق النص والأرقام</button><button class="danger" onclick="clearAll()">مسح العمل الحالي</button></div></details></div></section>
 <section class="card" aria-labelledby="exportTitle"><h2 id="exportTitle">3. احفظ النتيجة</h2><p class="small">ملف Excel قابل للتعديل. البيانات المُستوردة تُحفظ كما ظهرت في المعاينة.</p><div class="export-actions"><button id="exportExcel" onclick="exportXLSX()" disabled>تنزيل Excel</button><button id="exportCsv" class="secondary" onclick="exportCSV()" disabled>CSV</button><button id="copyButton" class="light" onclick="copyTable()" disabled>نسخ</button></div><div id="exportStatus" role="status" aria-live="polite" class="small"></div></section>
 <details class="card app-help"><summary>استخدام التطبيق على iPhone وبدون اتصال</summary><p class="small">من Safari اختر «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». بعد تحميل التطبيق أول مرة، يمكنك إدخال النص وتصديره بصيغة CSV دون اتصال. قراءة الملفات والصور وتصدير Excel قد تحتاج اتصالًا لتحميل المحركات. لا تُرفع ملفاتك إلى خادم التحويل ولا يوجد تنبيه في الخلفية لهذا التطبيق.</p></details>
 </div>
 <script async src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script async src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="./table-draft.js"></script>
 <script>
 let mode='image',selectedFile=null,rows=[],processing=false;
 const $=id=>document.getElementById(id);
 const setStatus=t=>$('status').textContent=t;
 const setExportStatus=t=>$('exportStatus').textContent=t;
+const DRAFT_KEY='smart-table-local-draft-v1';
+const draftStore=()=>globalThis.tableDraft.createDraft(localStorage,DRAFT_KEY);
+const draftCheckbox=$('retainDraft');
+const setDraftStatus=t=>$('draftStatus').textContent=t;
+let draftTimer,draftDirty=false;
+function saveDraft(force=false){
+  clearTimeout(draftTimer);
+  if(!draftCheckbox.checked||(!force&&!draftDirty))return;
+  try {
+    draftStore().write(rows);draftDirty=false;
+    setDraftStatus('تم حفظ الجدول محليًا. صدّره لنسخة مستقلة؛ قد يمسح النظام بيانات المواقع.');
+  } catch(e) {
+    setDraftStatus('تعذّر حفظ أحدث التعديلات محليًا. صدّر الجدول قبل المغادرة؛ قد تبقى آخر نسخة محفوظة.');
+  }
+}
+function queueDraft(){
+  clearTimeout(draftTimer);
+  if(draftCheckbox.checked){draftDirty=true;draftTimer=setTimeout(saveDraft,150)}
+}
+draftCheckbox.addEventListener('change',()=>{
+  clearTimeout(draftTimer);
+  if(draftCheckbox.checked){saveDraft(true);return}
+  try{draftStore().clear();draftDirty=false;setDraftStatus('أُزيلت المسودة من هذا الجهاز. ما زال الجدول الحالي مفتوحًا.')}
+  catch{draftCheckbox.checked=true;setDraftStatus('تعذّر حذف المسودة المحلية. امسح بيانات التطبيق من إعدادات المتصفح عند الحاجة.')}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()});
+addEventListener('pagehide',()=>saveDraft());
+addEventListener('storage',event=>{
+  if(!draftCheckbox.checked||!(event.key===DRAFT_KEY||event.key===null))return;
+  clearTimeout(draftTimer);draftDirty=false;draftCheckbox.checked=false;
+  setDraftStatus('تغيّرت المسودة في نافذة أخرى. بقي جدولك مفتوحًا دون حفظ تلقائي حتى تختار تفعيله.');
+});
+function hasTableData(){return rows.some(r=>r.some(v=>String(v??'').trim()))}
+function allowReplace(){return !hasTableData()||confirm('استبدال الجدول الحالي؟ صدّره أولًا إذا أردت الاحتفاظ به.')}
+
 function syncActions(){
   $('processBtn').disabled=processing||!selectedFile;
   $('fileActions').hidden=mode==='manual';
@@ -81,13 +118,13 @@ function editable(cell,value,set){
   cell.contentEditable='plaintext-only';
   if(cell.contentEditable!=='plaintext-only') cell.contentEditable='true';
   cell.spellcheck=false;cell.textContent=value??'';
-  cell.addEventListener('input',()=>{set(cell.textContent);stats()});
+  cell.addEventListener('input',()=>{set(cell.textContent);stats();queueDraft()});
   cell.addEventListener('blur',()=>{
     const current=cell.textContent;
     if(current!==String(value??'')) {
       const normalized=normalizeDigits(current);
       if(/^[+-]?[\d.,]+$/.test(normalized)&&/\d/.test(normalized))cell.textContent=normalized;
-      set(cell.textContent);stats();value=cell.textContent;
+      set(cell.textContent);stats();queueDraft();value=cell.textContent;
     }
   });
   cell.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cell.blur()}});
@@ -156,22 +193,23 @@ function tableFromText(text,{inferHeader=false}={}){
 function scoreText(text){let t=normalizeDigits(text||''),len=t.replace(/\s/g,'').length;if(len<3)return -999;let arab=(t.match(/[\u0600-\u06FF]/g)||[]).length,eng=(t.match(/[A-Za-z]/g)||[]).length,num=(t.match(/\d/g)||[]).length,bad=(t.match(/[�□■¤©®]/g)||[]).length,weird=(t.match(/[{}<>~^`\\]/g)||[]).length,lines=t.split('\n').filter(x=>x.trim()).length;return len+arab*2+eng*1.2+num*1.5+lines*6-bad*80-weird*15}
 function acceptRows(next,success,empty){
   if(!next.length){setStatus(empty+(rows.length?' لم يتغير جدولك الحالي.':''));return false}
-  rows=next;render();setStatus(success);return true;
+  if(!allowReplace()){setStatus('أُلغي الاستبدال. جدولك الحالي لم يتغير.');return false}
+  rows=next;render();saveDraft(true);setStatus(success);return true;
 }
 function smartFix(){
   rows=rows.map(r=>r.map(value=>{const text=String(value??'').trim(),normalized=normalizeDigits(text);return /^[+-]?[\d.,]+$/.test(normalized)?normalized:text}));
-  render();setStatus('تم تنظيف المسافات المحيطة وتوحيد الأرقام في الخلايا الرقمية.');
+  render();saveDraft(true);setStatus('تم تنظيف المسافات المحيطة وتوحيد الأرقام في الخلايا الرقمية.');
 }
-function startEmpty(){rows=[['',''],['','']];render();setStatus('جدول يدوي. اكتب أسماء الأعمدة ثم البيانات.');$('dataTable').querySelector('th')?.focus()}
-function addRow(){rows.push(Array(rows[0].length).fill(''));render();$('dataTable').tBodies[0].lastElementChild?.cells[0]?.focus()}
-function addCol(){rows.forEach(r=>r.push(''));render();$('dataTable').tHead.rows[0]?.lastElementChild?.focus()}
-function delRow(){if(rows.length>1)rows.pop();render()}
-function delCol(){if(rows[0]?.length>1)rows.forEach(r=>r.pop());render()}
+function startEmpty(){if(!allowReplace())return;rows=[['',''],['','']];render();saveDraft(true);setStatus('جدول يدوي. اكتب أسماء الأعمدة ثم البيانات.');$('dataTable').querySelector('th')?.focus()}
+function addRow(){rows.push(Array(rows[0].length).fill(''));render();saveDraft(true);$('dataTable').tBodies[0].lastElementChild?.cells[0]?.focus()}
+function addCol(){rows.forEach(r=>r.push(''));render();saveDraft(true);$('dataTable').tHead.rows[0]?.lastElementChild?.focus()}
+function delRow(){if(rows.length>1)rows.pop();render();saveDraft()}
+function delCol(){if(rows[0]?.length>1)rows.forEach(r=>r.pop());render();saveDraft()}
 function clearAll(){
   if(rows.some(r=>r.some(v=>String(v??'').trim()))&&!confirm('مسح الجدول والعمل الحالي؟'))return;
   selectedFile=null;rows=[];$('manualText').value='';
   document.querySelectorAll('input[type=file]').forEach(i=>i.value='');
-  $('preview').style.display='none';$('canvas').style.display='none';setStatus('تم مسح العمل الحالي.');render();syncActions()
+  $('preview').style.display='none';$('canvas').style.display='none';setStatus('تم مسح العمل الحالي.');render();saveDraft(true);syncActions()
 }
 function parseManual(){
   try{acceptRows(tableFromText($('manualText').value,{inferHeader:true}),'تم تحويل النص إلى جدول. راجع النتائج قبل التصدير.','لا يوجد نص جدولي قابل للتحويل.')}
@@ -271,6 +309,13 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   setStatus(mode==='manual'?'ألصق النص ثم اضغط تحويل النص إلى جدول.':'اختر ملفًا من المصدر المحدد.');
   syncActions();
 });
+try{
+  const saved=draftStore().read();
+  if(saved!==null){
+    rows=saved;draftCheckbox.checked=true;
+    setDraftStatus('استعيد الجدول المحفوظ على هذا الجهاز.');
+  }
+}catch{setDraftStatus('المسودة المحلية غير متاحة. لم تُستعد أي خلايا.')}
 syncActions();render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
 </script></body></html>
