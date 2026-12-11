@@ -1,5 +1,5 @@
 const PREFIX = 'smart-table-shell-';
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const SHELL = ['./index.html','./table-draft.js','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -16,6 +16,7 @@ self.addEventListener('fetch', event => {
       const cache = await caches.open(CACHE);
       try {
         const response = await fetch(event.request);
+        if (response.status >= 500) throw Error('Service unavailable');
         if (response.ok) await cache.put('./index.html', response.clone());
         return response;
       } catch {
