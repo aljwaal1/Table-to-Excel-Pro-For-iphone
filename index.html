@@ -33,7 +33,7 @@ body{background:radial-gradient(ellipse at 95% 0,#d7f2ec,transparent 55%),#f4f8f
 .grid{margin:0 0 10px;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.stat{border:1px solid #cae1db;border-radius:12px;padding:6px 4px;background:#edf8f4}.stat b{color:#115e59;font-size:1.1rem;font-variant-numeric:tabular-nums}.stat span{color:#304b53;font-size:.72rem}
 .empty-table{padding:14px;text-align:center;background:#f4faf8;border:1px dashed #94bfb6;border-radius:13px}
 #manualText{display:block;width:100%;min-height:98px;margin:6px 0 8px;border:1px solid var(--line);border-radius:11px;padding:10px;font:inherit;font-size:16px}
-.tablebox{overscroll-behavior:contain;max-height:52vh;scrollbar-width:thin}.tablebox table{min-width:100%;table-layout:auto}.tablebox tbody tr:nth-child(even){background:#f1f7f5}th,td{font-size:16px;min-width:84px;max-width:200px;overflow-wrap:anywhere}th:empty::before,td:empty::before{content:' '}
+.tablebox:focus-visible{outline:2px solid #0f766e;outline-offset:2px}.tablebox{overscroll-behavior:contain;max-height:52vh;scrollbar-width:thin}.tablebox table{min-width:100%;table-layout:auto}.tablebox tbody tr:nth-child(even){background:#f1f7f5}th,td{font-size:16px;min-width:84px;max-width:200px;overflow-wrap:anywhere}th:empty::before,td:empty::before{content:' '}
 .editor-more{margin-top:10px}.editor-more summary{cursor:pointer;font-weight:750;padding-block:8px}.editor-more .row>button{min-height:44px}
 .excel-review{display:grid;gap:6px;margin-block:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#f4faf8}.excel-review label{font-weight:700}.excel-review select{font:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:10px;padding:6px;color:var(--ink);background:white}.excel-review p{margin:0}[hidden]{display:none!important}#exportStatus:empty{display:none}:focus-visible{outline:3px solid #0f766e;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
@@ -145,12 +145,14 @@ function markCell(cell,row,column){
   syncEditor(row===0?'عناوين الجدول · العمود '+(column+1):'الصف '+row+' · العمود '+(column+1));
 }
 function clearUndo(){lastDeletion=null;syncEditor()}
+let statsFrame=null;
+function queueStats(){if(statsFrame===null)statsFrame=requestAnimationFrame(()=>{statsFrame=null;stats()})}
 function editable(cell,value,set,row,column){
   cell.contentEditable='plaintext-only';
   if(cell.contentEditable!=='plaintext-only') cell.contentEditable='true';
   cell.spellcheck=false;cell.textContent=value??'';
   cell.addEventListener('focus',()=>markCell(cell,row,column));
-  cell.addEventListener('input',()=>{markCell(cell,row,column);clearUndo();set(cell.textContent);stats();queueDraft()});
+  cell.addEventListener('input',()=>{markCell(cell,row,column);clearUndo();set(cell.textContent);queueStats();queueDraft()});
   cell.addEventListener('blur',()=>{
     const current=cell.textContent;
     if(current!==String(value??'')) {
@@ -164,12 +166,13 @@ function editable(cell,value,set,row,column){
 function render(){
   activeCell=null;syncEditor('اختر خلية من الجدول.');
   const thead=$('dataTable').tHead,tbody=$('dataTable').tBodies[0];
-  thead.replaceChildren();tbody.replaceChildren();
+  const nextHead=document.createDocumentFragment(),nextBody=document.createDocumentFragment();
   if(rows.length) {
-    const head=rows[0];let tr=thead.insertRow();
+    const head=rows[0];const tr=document.createElement('tr');nextHead.append(tr);
     head.forEach((value,i)=>{const th=document.createElement('th');th.scope='col';editable(th,value,v=>rows[0][i]=v,0,i);tr.appendChild(th)});
-    rows.slice(1).forEach((r,i)=>{const tr=tbody.insertRow();for(let c=0;c<head.length;c++)editable(tr.insertCell(),r[c],v=>rows[i+1][c]=v,i+1,c)});
+    rows.slice(1).forEach((r,i)=>{const tr=document.createElement('tr');nextBody.append(tr);for(let c=0;c<head.length;c++)editable(tr.insertCell(),r[c],v=>rows[i+1][c]=v,i+1,c)});
   }
+  thead.replaceChildren(nextHead);tbody.replaceChildren(nextBody);
   $('editor').hidden=!rows.length;$('emptyTable').hidden=!!rows.length;
   setExportStatus('');stats();
 }
