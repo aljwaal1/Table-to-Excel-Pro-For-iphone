@@ -50,7 +50,7 @@ body{background:radial-gradient(ellipse at 95% 0,#d7f2ec,transparent 55%),#f4f8f
 <div id="wordPane" class="source-pane" style="display:none"><button class="btn secondary" type="button" onclick="$('wordInput').click()">اختر ملف Word</button><input id="wordInput" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><p class="small">يدعم ملفات DOCX. عند وجود جداول، تظهر خلاياها للمراجعة.</p></div>
 <div id="manualPane" class="source-pane" style="display:none"><label for="manualText" class="small">الصق جدولًا من Excel أو اكتب نصًا مفصولًا بعلامات تبويب أو فواصل.</label><textarea id="manualText" dir="auto" placeholder="الصنف، الكمية، السعر"></textarea><button onclick="parseManual()">تحويل النص إلى جدول</button></div>
 <div id="fileActions" class="row source-pane"><button id="processBtn" onclick="processCurrent()" disabled><span id="spin" class="loader"></span> استخراج الجدول</button></div>
-<div id="status" class="status" role="status" aria-live="polite">اختر صورة للبدء، أو اختر مصدرًا آخر.</div></section>
+<div id="status" class="status" role="status" aria-live="polite">اختر صورة للبدء، أو اختر مصدرًا آخر.</div><div id="ocrProgress" class="small" aria-hidden="true" hidden></div></section>
 <section class="card" aria-labelledby="editorTitle"><h2 id="editorTitle">2. راجع الجدول</h2><div class="grid"><div class="stat"><b id="rowsStat">0</b><span>صفوف</span></div><div class="stat"><b id="colsStat">0</b><span>أعمدة</span></div><div class="stat"><b id="numsStat">0</b><span>أرقام</span></div><div class="stat"><b id="emptyStat">0</b><span>فراغات</span></div></div>
 <div id="emptyTable" class="empty-table"><strong>لا يوجد جدول بعد</strong><p class="small">استخرج البيانات أولًا، أو ابدأ بجدول فارغ.</p><button class="secondary" onclick="startEmpty()">ابدأ جدولًا فارغًا</button></div>
 <div class="small"><label><input id="retainDraft" type="checkbox"> تذكّر الجدول الحالي على هذا الجهاز</label><p id="draftStatus" role="status" aria-live="polite">اختياري. لا يُحفظ الملف الأصلي أو الصورة.</p></div>
@@ -320,7 +320,16 @@ function downloadBlob(data,name,type){
   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 async function preprocessImage(file){let img=new Image();const url=URL.createObjectURL(file);img.src=url;try{await img.decode()}finally{URL.revokeObjectURL(url)}let scale=Math.min(2.25,2400/Math.max(img.width,img.height));let canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);let data=ctx.getImageData(0,0,canvas.width,canvas.height),p=data.data;for(let i=0;i<p.length;i+=4){let g=.299*p[i]+.587*p[i+1]+.114*p[i+2];g=(g-128)*1.75+128;g=g>160?255:g<102?0:g;p[i]=p[i+1]=p[i+2]=g}ctx.putImageData(data,0,0);canvas.style.display='block';$('preview').style.display='none';return await new Promise(res=>canvas.toBlob(res,'image/png',1))}
-async function runOCR(source,lang,label){setStatus('جاري القراءة الاحترافية...\nالتجربة: '+label);let res=await Tesseract.recognize(source,lang,{logger:m=>{if(m.status)setStatus('جاري القراءة الاحترافية...\nالتجربة: '+label+'\n'+m.status+' '+Math.round((m.progress||0)*100)+'%')},tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return {lang,label,text:res.data.text,score:scoreText(res.data.text)}}
+async function runOCR(source,lang,label){
+  setStatus('جاري قراءة الصورة. اللغة: '+label);
+  const progress=$('ocrProgress');
+  const result=await Tesseract.recognize(source,lang,{logger:m=>{
+    if(m.status!=='recognizing text'||!Number.isFinite(m.progress))return;
+    progress.hidden=false;
+    progress.textContent='تقدّم القراءة: '+Math.round(Math.max(0,Math.min(1,m.progress))*100)+'%';
+  },tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+  return {lang,label,text:result.data.text,score:scoreText(result.data.text)};
+}
 async function ocrImage(file){setStatus('جاري تحسين الصورة...');let source=await preprocessImage(file);let attempts=[];attempts.push(await runOCR(source,'ara+eng','عربي + إنجليزي'));if(attempts[0].score<220)attempts.push(await runOCR(source,'ara','عربي فقط'));if(attempts[0].score<220 || (attempts[0].text.match(/[A-Za-z]/g)||[]).length>5)attempts.push(await runOCR(source,'eng','إنجليزي فقط'));attempts.sort((a,b)=>b.score-a.score);let best=attempts[0];setStatus('تم اختيار أفضل قراءة تلقائيًا: '+best.label+'\nدرجة الجودة: '+Math.round(best.score));return best.text}
 async function pdfText(file){
   setStatus('جاري قراءة PDF...');
@@ -368,7 +377,7 @@ async function processCurrent(){
     acceptRows(tableFromText(text,{inferHeader:true}),'تم استخراج البيانات. راجع الخلايا قبل التصدير.',mode==='pdf'?'لا يوجد نص قابل للاستخراج. إذا كان PDF مصورًا، جرّب رفع الصفحة كصورة.':'لم تظهر قراءة قابلة للاستخدام. جرّب صورة أوضح.');
   } catch(e){
     setStatus('لم يكتمل الاستخراج: '+(e.message||e)+(rows.length?' لم يتغير جدولك الحالي.':''));
-  } finally {busy(false)}
+  } finally {const progress=$('ocrProgress');progress.hidden=true;progress.textContent='';busy(false)}
 }
 for(const id of ['cameraInput','imageInput','pdfInput','wordInput']){
   $(id).addEventListener('change',e=>{
