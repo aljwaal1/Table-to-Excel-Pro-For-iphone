@@ -1,6 +1,6 @@
 const PREFIX = 'smart-table-shell-';
-const CACHE = PREFIX + 'v7-ios-editor';
-const SHELL = ['./index.html','./table-draft.js','./manifest.json','./icon-192.png','./icon-512.png'];
+const CACHE = PREFIX + 'v8-local-ocr-grid';
+const SHELL = ['./index.html','./table-draft.js','./ocr-grid.js','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });

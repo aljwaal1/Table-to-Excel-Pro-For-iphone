@@ -38,14 +38,14 @@ body{background:radial-gradient(ellipse at 95% 0,#d7f2ec,transparent 55%),#f4f8f
 .excel-review{display:grid;gap:6px;margin-block:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#f4faf8}.excel-review label{font-weight:700}.excel-review select{font:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:10px;padding:6px;color:var(--ink);background:white}.excel-review p{margin:0}[hidden]{display:none!important}#exportStatus:empty{display:none}:focus-visible{outline:3px solid #0f766e;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 
-[data-table-active]{outline:2px solid #0f766e;outline-offset:-2px}.selection-status{margin:.55rem 0}
+[data-table-active]{outline:2px solid #0f766e;outline-offset:-2px}.selection-status{margin:.55rem 0}.ocr-option{display:flex;gap:.5rem;align-items:center;min-height:44px;cursor:pointer}.ocr-option input{accent-color:#0f766e}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="hero"><div class="hero-title"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="5"/><path d="M8 20h32M8 29h32M19 20v18M30 20v18M15 15h9"/></svg><div><span>استخراج وتحرير محلي</span><h1>الجداول الذكية Pro</h1><p>أدخل بياناتك، راجعها، وصدّرها إلى Excel.</p></div></div></header>
 <section class="card source" aria-labelledby="sourceTitle"><h2 id="sourceTitle">1. اختر مصدر البيانات</h2><div class="tabs" role="group" aria-label="مصدر الجدول"><button class="tab active" aria-pressed="true" data-mode="image">صورة</button><button class="tab" aria-pressed="false" data-mode="pdf">PDF</button><button class="tab" aria-pressed="false" data-mode="word">Word</button><button class="tab" aria-pressed="false" data-mode="manual">نص</button></div><div id="imagePane" class="source-pane"><div class="input-actions"><button class="btn" type="button" onclick="$('cameraInput').click()">📷 التقاط صورة</button><button class="btn secondary" type="button" onclick="$('imageInput').click()">رفع صورة</button></div><input id="cameraInput" type="file" accept="image/*" capture="environment"><input id="imageInput" type="file" accept="image/*,.heic,.heif">
-<p class="small">يدعم القراءة بالعربية والإنجليزية. صوّر الجدول مستقيمًا بإضاءة واضحة.</p><canvas id="canvas" class="preview"></canvas><img id="preview" class="preview" alt="معاينة الصورة"></div>
+<p class="small">يدعم القراءة بالعربية والإنجليزية. صوّر الجدول مستقيمًا بإضاءة واضحة.</p><label class="small ocr-option" for="enhanceImage"><input id="enhanceImage" type="checkbox" checked> تحسين الإضاءة والميل والكشف عن حدود الخلايا</label><canvas id="canvas" class="preview"></canvas><img id="preview" class="preview" alt="معاينة الصورة"></div>
 <div id="pdfPane" class="source-pane" style="display:none"><button class="btn secondary" type="button" onclick="$('pdfInput').click()">اختر ملف PDF</button><input id="pdfInput" type="file" accept="application/pdf,.pdf"><p class="small">يدعم PDF النصي. للصفحات الممسوحة ضوئيًا، ارفعها كصور.</p></div>
 <div id="wordPane" class="source-pane" style="display:none"><button class="btn secondary" type="button" onclick="$('wordInput').click()">اختر ملف Word</button><input id="wordInput" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><p class="small">يدعم ملفات DOCX. عند وجود جداول، تظهر خلاياها للمراجعة.</p></div>
 <div id="manualPane" class="source-pane" style="display:none"><label for="manualText" class="small">الصق جدولًا من Excel أو اكتب نصًا مفصولًا بعلامات تبويب أو فواصل.</label><textarea id="manualText" dir="auto" placeholder="الصنف، الكمية، السعر"></textarea><button onclick="parseManual()">تحويل النص إلى جدول</button></div>
@@ -59,8 +59,9 @@ body{background:radial-gradient(ellipse at 95% 0,#d7f2ec,transparent 55%),#f4f8f
 <section class="card" aria-labelledby="exportTitle"><h2 id="exportTitle">3. احفظ النتيجة</h2><p class="small">راجع كيف ستظهر القيم في Excel قبل التنزيل.</p><div id="excelReview" class="excel-review" hidden><label for="excelMode">طريقة حفظ الخلايا في Excel</label><select id="excelMode"><option value="auto">أرقام عند الإمكان</option><option value="text">كل الخلايا نصًا</option></select><p id="excelPreview" class="small" role="status"></p></div><div class="export-actions"><button id="exportExcel" onclick="exportXLSX()" disabled>تنزيل Excel</button><button id="shareExcel" class="secondary" onclick="exportXLSX(true)" disabled>مشاركة Excel</button><button id="exportCsv" class="secondary" onclick="exportCSV()" disabled>CSV</button><button id="copyButton" class="light" onclick="copyTable()" disabled>نسخ</button></div><div id="exportStatus" role="status" aria-live="polite" class="small"></div></section>
 <details class="card app-help"><summary>استخدام التطبيق على iPhone وبدون اتصال</summary><p class="small">من Safari اختر «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». بعد تحميل التطبيق أول مرة، يمكنك إدخال النص وتصديره بصيغة CSV دون اتصال. قراءة الملفات والصور وتصدير Excel قد تحتاج اتصالًا لتحميل المحركات. لا تُرفع ملفاتك إلى خادم التحويل ولا يوجد تنبيه في الخلفية لهذا التطبيق.</p></details>
 </div>
-<script async src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script async src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script><script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script async src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <script src="./table-draft.js"></script>
+<script src="./ocr-grid.js"></script>
 <script>
 let mode='image',selectedFile=null,rows=[],processing=false,activeCell=null,lastDeletion=null;
 const $=id=>document.getElementById(id);
@@ -105,6 +106,7 @@ function allowReplace(){return !hasTableData()||confirm('استبدال الجد
 
 function syncActions(){
   $('processBtn').disabled=processing||!selectedFile;
+  $('enhanceImage').disabled=processing;
   $('fileActions').hidden=mode==='manual';
   document.querySelectorAll('.tab,.source-pane button:not(#processBtn),input[type=file]').forEach(b=>b.disabled=processing);
 }
@@ -218,6 +220,11 @@ function shape(data){
   for(const row of parsed)while(row.length<width)row.push('');
   return parsed;
 }
+function withHeader(parsed,inferHeader){
+  if(inferHeader&&parsed.length&&parsed[0].every(x=>!x.trim()||/^[+-]?\d[\d,.]*$/.test(normalizeDigits(x.trim()))))
+    parsed.unshift(parsed[0].map((_,i)=>`عمود ${i+1}`));
+  return parsed;
+}
 function tableFromText(text,{inferHeader=false}={}){
   const normalized=String(text??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   const raw=normalized.split('\n');let data;
@@ -226,10 +233,7 @@ function tableFromText(text,{inferHeader=false}={}){
   else if(raw.some(line=>line.includes(',')&&!/^[\d., -]+$/.test(line)))data=csvRows(normalized);
   else if(raw.some(line=>line.includes('،')))data=raw.map(line=>line.split('،'));
   else data=raw.filter(line=>!/^[\s_=—-]+$/.test(line)).map(line=>line.trim().split(/ {2,}/));
-  const parsed=shape(data);
-  if(inferHeader&&parsed.length&&parsed[0].every(x=>!x.trim()||/^[+-]?\d[\d,.]*$/.test(normalizeDigits(x.trim()))))
-    parsed.unshift(parsed[0].map((_,i)=>`عمود ${i+1}`));
-  return parsed;
+  return withHeader(shape(data),inferHeader);
 }
 function scoreText(text){let t=normalizeDigits(text||''),len=t.replace(/\s/g,'').length;if(len<3)return -999;let arab=(t.match(/[\u0600-\u06FF]/g)||[]).length,eng=(t.match(/[A-Za-z]/g)||[]).length,num=(t.match(/\d/g)||[]).length,bad=(t.match(/[�□■¤©®]/g)||[]).length,weird=(t.match(/[{}<>~^`\\]/g)||[]).length,lines=t.split('\n').filter(x=>x.trim()).length;return len+arab*2+eng*1.2+num*1.5+lines*6-bad*80-weird*15}
 function acceptRows(next,success,empty){
@@ -268,6 +272,7 @@ function undoDeletion(){
   syncEditor(kind==='row'?'أُعيد الصف بكل قيمه.':'أُعيد العمود بكل قيمه.');
 }
 function clearAll(){
+  if(processing)return;
   if(rows.some(r=>r.some(v=>String(v??'').trim()))&&!confirm('مسح الجدول والعمل الحالي؟'))return;
   clearUndo();selectedFile=null;rows=[];$('manualText').value='';
   document.querySelectorAll('input[type=file]').forEach(i=>i.value='');
@@ -322,18 +327,96 @@ function downloadBlob(data,name,type){
   const a=document.createElement('a');const url=URL.createObjectURL(new Blob([data],{type}));
   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-async function preprocessImage(file){let img=new Image();const url=URL.createObjectURL(file);img.src=url;try{await img.decode()}finally{URL.revokeObjectURL(url)}let scale=Math.min(2.25,2400/Math.max(img.width,img.height));let canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);let data=ctx.getImageData(0,0,canvas.width,canvas.height),p=data.data;for(let i=0;i<p.length;i+=4){let g=.299*p[i]+.587*p[i+1]+.114*p[i+2];g=(g-128)*1.75+128;g=g>160?255:g<102?0:g;p[i]=p[i+1]=p[i+2]=g}ctx.putImageData(data,0,0);canvas.style.display='block';$('preview').style.display='none';return await new Promise(res=>canvas.toBlob(res,'image/png',1))}
+function luminance(image){
+  const a=image.data,out=new Uint8Array(a.length/4);
+  for(let i=0,j=0;i<a.length;i+=4,j++)out[j]=(77*a[i]+150*a[i+1]+29*a[i+2])>>8;
+  return out;
+}
+function putGray(ctx,image,gray){
+  for(let i=0,j=0;i<gray.length;i++,j+=4)image.data[j]=image.data[j+1]=image.data[j+2]=gray[i];
+  ctx.putImageData(image,0,0);
+}
+const canvasBlob=canvas=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('تعذّر تجهيز الصورة للقراءة.')),'image/png'));
+async function preprocessImage(file,enhanced){
+  const img=new Image(),url=URL.createObjectURL(file);
+  try{img.src=url;await img.decode()}catch{throw new Error('تعذّر فتح الصورة. جرّب JPEG أو PNG إذا لم يدعم Safari هذا الملف.')}
+  finally{URL.revokeObjectURL(url)}
+  const {naturalWidth:w,naturalHeight:h}=img;
+  if(!w||!h)throw new Error('الصورة غير صالحة.');
+  // Leave room for the deskew border within the 4 MP geometry budget.
+  const scale=Math.min(2.25,2200/Math.max(w,h),Math.sqrt(2_800_000/(w*h)));
+  const canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+  canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  let grid=null,ocrRaster=null;
+  if(enhanced&&globalThis.OcrGrid){
+    let image=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const normalized=OcrGrid.normalize(luminance(image),canvas.width,canvas.height);
+    putGray(ctx,image,normalized);
+    const deg=OcrGrid.skew(normalized,canvas.width,canvas.height);
+    if(deg){
+      const scratch=document.createElement('canvas');
+      scratch.width=canvas.width;scratch.height=canvas.height;
+      scratch.getContext('2d').drawImage(canvas,0,0);
+      const a=-deg*Math.PI/180,c=Math.abs(Math.cos(a)),t=Math.abs(Math.sin(a));
+      canvas.width=Math.ceil(scratch.width*c+scratch.height*t);
+      canvas.height=Math.ceil(scratch.height*c+scratch.width*t);
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(a);
+      ctx.drawImage(scratch,-scratch.width/2,-scratch.height/2);ctx.setTransform(1,0,0,1,0,0);
+      scratch.width=scratch.height=1;
+      image=ctx.getImageData(0,0,canvas.width,canvas.height);
+    }
+    const pixels=deg?luminance(image):normalized;
+    grid=OcrGrid.detectGrid(pixels,canvas.width,canvas.height);
+    if(grid)ocrRaster=OcrGrid.eraseRules(pixels,canvas.width,canvas.height,grid);
+  }
+  canvas.style.display='block';$('preview').style.display='none';
+  if(!ocrRaster)return {source:await canvasBlob(canvas),grid};
+  // Leave the visible preview intact, masking only the OCR copy.
+  const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
+  const copyCtx=copy.getContext('2d');
+  const ocrImageData=copyCtx.createImageData(copy.width,copy.height);
+  for(let i=3;i<ocrImageData.data.length;i+=4)ocrImageData.data[i]=255;
+  putGray(copyCtx,ocrImageData,ocrRaster);
+  try{return {source:await canvasBlob(copy),grid}}
+  finally{copy.width=copy.height=1}
+}
 async function runOCR(source,lang,label){
   setStatus('جاري قراءة الصورة. اللغة: '+label);
   const progress=$('ocrProgress');
-  const result=await Tesseract.recognize(source,lang,{logger:m=>{
+  const worker=await Tesseract.createWorker(lang,1,{logger:m=>{
     if(m.status!=='recognizing text'||!Number.isFinite(m.progress))return;
     progress.hidden=false;
     progress.textContent='تقدّم القراءة: '+Math.round(Math.max(0,Math.min(1,m.progress))*100)+'%';
-  },tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
-  return {lang,label,text:result.data.text,score:scoreText(result.data.text)};
+  }});
+  try{
+    await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+    const {data}=await worker.recognize(source,{}, {text:true,blocks:true});
+    const text=String(data?.text??'');
+    const words=Array.isArray(data?.words)?data.words:
+      (data?.blocks??[]).flatMap(b=>(b.paragraphs??[]).flatMap(p=>(p.lines??[]).flatMap(l=>l.words??[])));
+    return {text,words,score:scoreText(text),confidence:Number(data?.confidence)||0};
+  } finally {await worker.terminate()}
 }
-async function ocrImage(file){setStatus('جاري تحسين الصورة...');let source=await preprocessImage(file);let attempts=[];attempts.push(await runOCR(source,'ara+eng','عربي + إنجليزي'));if(attempts[0].score<220)attempts.push(await runOCR(source,'ara','عربي فقط'));if(attempts[0].score<220 || (attempts[0].text.match(/[A-Za-z]/g)||[]).length>5)attempts.push(await runOCR(source,'eng','إنجليزي فقط'));attempts.sort((a,b)=>b.score-a.score);let best=attempts[0];setStatus('تم اختيار أفضل قراءة تلقائيًا: '+best.label+'\nدرجة الجودة: '+Math.round(best.score));return best.text}
+async function ocrImage(file){
+  setStatus('جاري تجهيز الصورة...');
+  const {source,grid}=await preprocessImage(file,$('enhanceImage').checked);
+  const mixed=await runOCR(source,'ara+eng','عربي + إنجليزي');
+  const attempts=[mixed];
+  // A small, confidently read table should not start two extra OCR engines.
+  if(mixed.score<220&&mixed.confidence<62){
+    for(const [lang,label] of [['ara','عربي فقط'],['eng','إنجليزي فقط']]){
+      try{attempts.push(await runOCR(source,lang,label))}catch{/* keep a usable bilingual reading */}
+    }
+  }
+  attempts.sort((a,b)=>b.score-a.score);
+  const best=attempts[0];
+  const geometry=grid&&OcrGrid.rowsFromGrid(best.words,grid);
+  return geometry?{data:withHeader(shape(geometry),true),grid:true}:
+    {data:tableFromText(best.text,{inferHeader:true}),grid:false};
+}
 async function pdfText(file){
   setStatus('جاري قراءة PDF...');
   const pdfjsLib=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
@@ -376,8 +459,16 @@ async function processCurrent(){
       const result=await wordRows(file);acceptRows(result.data,'تم استخراج بيانات Word. راجع النتائج.'+result.note,'لم نجد بيانات قابلة للاستخراج من Word.');return;
     }
     if(mode==='image'&&!globalThis.Tesseract)throw new Error('لم يتم تحميل قارئ الصور. تحقّق من الاتصال.');
-    const text=mode==='image'?await ocrImage(file):await pdfText(file);
-    acceptRows(tableFromText(text,{inferHeader:true}),'تم استخراج البيانات. راجع الخلايا قبل التصدير.',mode==='pdf'?'لا يوجد نص قابل للاستخراج. إذا كان PDF مصورًا، جرّب رفع الصفحة كصورة.':'لم تظهر قراءة قابلة للاستخدام. جرّب صورة أوضح.');
+    if(mode==='image'){
+      const result=await ocrImage(file);
+      acceptRows(result.data,result.grid?'تم توزيع النص على خلايا الشبكة المكتشفة. راجع الخلايا قبل التصدير.':
+        'تم استخراج النص دون الاعتماد على حدود الخلايا. راجع توزيع الأعمدة قبل التصدير.',
+        'لم تظهر قراءة قابلة للاستخدام. جرّب صورة أوضح أو أوقف تحسين الصورة.');
+      return;
+    }
+    const text=await pdfText(file);
+    acceptRows(tableFromText(text,{inferHeader:true}),'تم استخراج البيانات. راجع الخلايا قبل التصدير.',
+      'لا يوجد نص قابل للاستخراج. إذا كان PDF مصورًا، جرّب رفع الصفحة كصورة.');
   } catch(e){
     setStatus('لم يكتمل الاستخراج: '+(e.message||e)+(rows.length?' لم يتغير جدولك الحالي.':''));
   } finally {const progress=$('ocrProgress');progress.hidden=true;progress.textContent='';busy(false)}
