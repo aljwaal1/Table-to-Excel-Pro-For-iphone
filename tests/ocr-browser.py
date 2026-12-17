@@ -1,5 +1,6 @@
 """Run with Python Playwright + Pillow and WebKit installed; no CDN access required."""
 import io
+import os
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -23,7 +24,7 @@ for y in (20, 100, 190, 280):
 buf = io.BytesIO()
 im.save(buf, format="PNG")
 with sync_playwright() as p:
-    browser = p.webkit.launch()
+    browser = p.chromium.launch(executable_path=os.environ['CHROMIUM_EXEC'], args=['--no-sandbox']) if 'CHROMIUM_EXEC' in os.environ else p.webkit.launch()
     page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
@@ -60,4 +61,4 @@ with sync_playwright() as p:
     assert len(page.evaluate("ocrCalls")) == 2
     assert not errors, errors
     browser.close()
-print("WebKit: local grid path, missing cell, original-image fallback, worker cleanup.")
+print("Mobile browser: local grid path, missing cell, original-image fallback, worker cleanup.")

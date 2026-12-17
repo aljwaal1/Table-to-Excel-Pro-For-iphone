@@ -39,31 +39,74 @@ body{background:radial-gradient(ellipse at 95% 0,#d7f2ec,transparent 55%),#f4f8f
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 
 [data-table-active]{outline:2px solid #0f766e;outline-offset:-2px}.selection-status{margin:.55rem 0}.ocr-option{display:flex;gap:.5rem;align-items:center;min-height:44px;cursor:pointer}.ocr-option input{accent-color:#0f766e}
+
+.tablebox table{border-collapse:separate;border-spacing:0}
+.tablebox tbody td:first-child{position:sticky;inset-inline-start:0;z-index:1;background:#fff}
+.tablebox tbody tr:nth-child(even) td:first-child{background:#f1f7f5}
+.tablebox thead th{z-index:2}.tablebox thead th:first-child{inset-inline-start:0;z-index:3}
+.tablebox td[contenteditable]:focus,.tablebox th[contenteditable]:focus{background:#dcf7ef}
+.options-stack{display:grid;gap:8px;margin-block:8px}.options-stack summary{min-height:44px;align-content:center;cursor:pointer}
+.options-stack input:not([type=checkbox]),.options-stack select{width:100%;font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:7px;background:#fff;color:var(--ink)}
+.options-stack label{display:block}.options-stack progress{width:100%}
+@media(max-width:390px){.editor-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="hero"><div class="hero-title"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="5"/><path d="M8 20h32M8 29h32M19 20v18M30 20v18M15 15h9"/></svg><div><span>استخراج وتحرير محلي</span><h1>الجداول الذكية Pro</h1><p>أدخل بياناتك، راجعها، وصدّرها إلى Excel.</p></div></div></header>
-<section class="card source" aria-labelledby="sourceTitle"><h2 id="sourceTitle">1. اختر مصدر البيانات</h2><div class="tabs" role="group" aria-label="مصدر الجدول"><button class="tab active" aria-pressed="true" data-mode="image">صورة</button><button class="tab" aria-pressed="false" data-mode="pdf">PDF</button><button class="tab" aria-pressed="false" data-mode="word">Word</button><button class="tab" aria-pressed="false" data-mode="manual">نص</button></div><div id="imagePane" class="source-pane"><div class="input-actions"><button class="btn" type="button" onclick="$('cameraInput').click()">📷 التقاط صورة</button><button class="btn secondary" type="button" onclick="$('imageInput').click()">رفع صورة</button></div><input id="cameraInput" type="file" accept="image/*" capture="environment"><input id="imageInput" type="file" accept="image/*,.heic,.heif">
-<p class="small">يدعم القراءة بالعربية والإنجليزية. صوّر الجدول مستقيمًا بإضاءة واضحة.</p><label class="small ocr-option" for="enhanceImage"><input id="enhanceImage" type="checkbox" checked> تحسين الإضاءة والميل والكشف عن حدود الخلايا</label><canvas id="canvas" class="preview"></canvas><img id="preview" class="preview" alt="معاينة الصورة"></div>
-<div id="pdfPane" class="source-pane" style="display:none"><button class="btn secondary" type="button" onclick="$('pdfInput').click()">اختر ملف PDF</button><input id="pdfInput" type="file" accept="application/pdf,.pdf"><p class="small">يدعم PDF النصي. للصفحات الممسوحة ضوئيًا، ارفعها كصور.</p></div>
+<section class="card source" aria-labelledby="sourceTitle"><h2 id="sourceTitle">1. اختر مصدر البيانات</h2><div class="tabs" role="group" aria-label="مصدر الجدول"><button class="tab active" aria-pressed="true" data-mode="image">صورة</button><button class="tab" aria-pressed="false" data-mode="pdf">PDF</button><button class="tab" aria-pressed="false" data-mode="word">Word</button><button class="tab" aria-pressed="false" data-mode="manual">نص</button></div><div id="imagePane" class="source-pane"><div class="input-actions"><button class="btn" type="button" onclick="$('cameraInput').click()">📷 التقاط صورة</button><button class="btn secondary" type="button" onclick="$('imageInput').click()">رفع صور</button><button id="pasteImage" class="btn secondary" type="button">لصق صورة</button></div><input id="cameraInput" type="file" accept="image/*" capture="environment"><input id="imageInput" type="file" accept="image/*,.heic,.heif" multiple>
+<p class="small">يدعم القراءة بالعربية والإنجليزية. صوّر الجدول مستقيمًا بإضاءة واضحة.</p><label class="small ocr-option" for="enhanceImage"><input id="enhanceImage" type="checkbox" checked> تحسين الإضاءة والميل والكشف عن حدود الخلايا</label><div class="options-stack"><label for="imageOutput">نتيجة الصور المتعددة</label><select id="imageOutput"><option value="merge">دمج في جدول واحد</option><option value="sheets">ورقة Excel لكل صورة</option></select>
+<details><summary>الوضع الفائق (AI Vision)</summary>
+<label class="ocr-option"><input id="visionEnabled" type="checkbox"> استخدام AI Vision لهذه الصورة فقط</label>
+<p class="small">الوضع المحلي هو الافتراضي. هذه الميزة ترسل صورة واحدة إلى خادمك بعد موافقتك، وقد تُحتسب تكلفة لدى المزوّد. تجنّب الصور الحساسة.</p>
+<label for="visionEndpoint">رابط خادمك الآمن (HTTPS)</label><input id="visionEndpoint" type="url" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label for="visionToken">رمز وصول الخادم (لهذه الجلسة فقط)</label><input id="visionToken" type="password" dir="ltr" autocomplete="off" spellcheck="false">
+</details></div><canvas id="canvas" class="preview"></canvas><img id="preview" class="preview" alt="معاينة الصورة"></div>
+<div id="pdfPane" class="source-pane" style="display:none"><button class="btn secondary" type="button" onclick="$('pdfInput').click()">اختر ملف PDF</button><input id="pdfInput" type="file" accept="application/pdf,.pdf"><p class="small">يدعم PDF النصي. للصفحات الممسوحة ضوئيًا، ارفعها كصور.</p><div class="options-stack"><label class="ocr-option"><input id="pdfSheets" type="checkbox"> ورقة Excel لكل صفحة نصية</label></div></div>
 <div id="wordPane" class="source-pane" style="display:none"><button class="btn secondary" type="button" onclick="$('wordInput').click()">اختر ملف Word</button><input id="wordInput" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><p class="small">يدعم ملفات DOCX. عند وجود جداول، تظهر خلاياها للمراجعة.</p></div>
 <div id="manualPane" class="source-pane" style="display:none"><label for="manualText" class="small">الصق جدولًا من Excel أو اكتب نصًا مفصولًا بعلامات تبويب أو فواصل.</label><textarea id="manualText" dir="auto" placeholder="الصنف، الكمية، السعر"></textarea><button onclick="parseManual()">تحويل النص إلى جدول</button></div>
 <div id="fileActions" class="row source-pane"><button id="processBtn" onclick="processCurrent()" disabled><span id="spin" class="loader"></span> استخراج الجدول</button></div>
-<div id="status" class="status" role="status" aria-live="polite">اختر صورة للبدء، أو اختر مصدرًا آخر.</div><div id="ocrProgress" class="small" aria-hidden="true" hidden></div></section>
+<div id="status" class="status" role="status" aria-live="polite">اختر صورة للبدء، أو اختر مصدرًا آخر.</div><p class="small" role="status" id="batchStatus"></p><div id="ocrProgress" class="small" aria-hidden="true" hidden></div>
+<details class="options-stack"><summary>العمل دون اتصال</summary><p class="small">نزّل المحركات واللغات مرة واحدة وأنت متصل. قد يمسح Safari الملفات عند الحاجة إلى مساحة.</p>
+<button type="button" class="secondary" id="offlineInstall">تنزيل حزمة العمل دون اتصال</button><progress id="offlineProgress" aria-label="تقدّم تنزيل الحزمة" hidden></progress><p id="offlineStatus" role="status" class="small"></p></details></section>
 <section class="card" aria-labelledby="editorTitle"><h2 id="editorTitle">2. راجع الجدول</h2><div class="grid"><div class="stat"><b id="rowsStat">0</b><span>صفوف</span></div><div class="stat"><b id="colsStat">0</b><span>أعمدة</span></div><div class="stat"><b id="numsStat">0</b><span>أرقام</span></div><div class="stat"><b id="emptyStat">0</b><span>فراغات</span></div></div>
 <div id="emptyTable" class="empty-table"><strong>لا يوجد جدول بعد</strong><p class="small">استخرج البيانات أولًا، أو ابدأ بجدول فارغ.</p><button class="secondary" onclick="startEmpty()">ابدأ جدولًا فارغًا</button></div>
 <div class="small"><label><input id="retainDraft" type="checkbox"> تذكّر الجدول الحالي على هذا الجهاز</label><p id="draftStatus" role="status" aria-live="polite">اختياري. لا يُحفظ الملف الأصلي أو الصورة.</p></div>
-<div id="editor" hidden><div class="editor-actions"><button class="good" onclick="addRow()">+ صف</button><button class="good" onclick="addCol()">+ عمود</button><button class="light" id="deleteRow" onclick="deleteSelection('row')" disabled>حذف الصف المحدد</button><button class="light" id="deleteColumn" onclick="deleteSelection('column')" disabled>حذف العمود المحدد</button><button class="secondary" id="undoDeletion" onclick="undoDeletion()" disabled>تراجع عن الحذف</button></div><p id="tableHelp" class="small">اضغط خلية لتعديلها أو تحديد صفها وعمودها. يبقى صف العناوين محفوظًا عند حذف صف.</p><div class="small selection-status" role="status" id="tableSelection">اختر خلية من الجدول.</div><div class="tablebox" role="region" aria-label="الجدول القابل للتعديل" tabindex="0"><table id="dataTable" aria-describedby="tableHelp"><thead></thead><tbody></tbody></table></div>
+<div id="editor" hidden><div class="options-stack" id="sheetPicker" hidden><label for="activeSheetSelect">الورقة التي تراجعها</label><select id="activeSheetSelect"></select></div><div class="editor-actions"><button class="good" onclick="addRow()">+ صف</button><button class="good" onclick="addCol()">+ عمود</button><button class="light" id="deleteRow" onclick="deleteSelection('row')" disabled>حذف الصف المحدد</button><button class="light" id="deleteColumn" onclick="deleteSelection('column')" disabled>حذف العمود المحدد</button><button class="secondary" id="undoDeletion" onclick="restoreEdit('undo')" disabled>تراجع</button><button class="secondary" id="redoEdit" onclick="restoreEdit('redo')" disabled>إعادة</button></div><p id="tableHelp" class="small">اضغط خلية لتعديلها أو تحديد صفها وعمودها. يبقى صف العناوين محفوظًا عند حذف صف.</p><div class="small selection-status" role="status" id="tableSelection">اختر خلية من الجدول.</div><div class="tablebox" role="region" aria-label="الجدول القابل للتعديل" tabindex="0"><table id="dataTable" aria-describedby="tableHelp"><thead></thead><tbody></tbody></table></div>
 <details class="editor-more"><summary>خيارات الجدول</summary><div class="row"><button class="secondary" onclick="smartFix()">تنظيف تنسيق النص والأرقام</button><button class="danger" onclick="clearAll()">مسح العمل الحالي</button></div></details></div></section>
-<section class="card" aria-labelledby="exportTitle"><h2 id="exportTitle">3. احفظ النتيجة</h2><p class="small">راجع كيف ستظهر القيم في Excel قبل التنزيل.</p><div id="excelReview" class="excel-review" hidden><label for="excelMode">طريقة حفظ الخلايا في Excel</label><select id="excelMode"><option value="auto">أرقام عند الإمكان</option><option value="text">كل الخلايا نصًا</option></select><p id="excelPreview" class="small" role="status"></p></div><div class="export-actions"><button id="exportExcel" onclick="exportXLSX()" disabled>تنزيل Excel</button><button id="shareExcel" class="secondary" onclick="exportXLSX(true)" disabled>مشاركة Excel</button><button id="exportCsv" class="secondary" onclick="exportCSV()" disabled>CSV</button><button id="copyButton" class="light" onclick="copyTable()" disabled>نسخ</button></div><div id="exportStatus" role="status" aria-live="polite" class="small"></div></section>
+<section class="card" aria-labelledby="exportTitle"><h2 id="exportTitle">3. احفظ النتيجة</h2><p class="small">راجع كيف ستظهر القيم في Excel قبل التنزيل.</p><div id="excelReview" class="excel-review" hidden><label for="excelMode">طريقة حفظ الخلايا في Excel</label><select id="excelMode"><option value="auto">أرقام وتواريخ واضحة عند الإمكان</option><option value="text">كل الخلايا نصًا</option></select><label class="ocr-option"><input id="excelTotals" type="checkbox"> إضافة إجماليات للأعمدة الرقمية فقط</label><p id="excelPreview" class="small" role="status"></p></div><div class="export-actions"><button id="exportExcel" onclick="exportXLSX()" disabled>تنزيل Excel</button><button id="shareExcel" class="secondary" onclick="exportXLSX(true)" disabled>مشاركة Excel</button><button id="exportCsv" class="secondary" onclick="exportCSV()" disabled>CSV</button><button id="copyButton" class="light" onclick="copyTable()" disabled>نسخ</button></div><div id="exportStatus" role="status" aria-live="polite" class="small"></div></section>
 <details class="card app-help"><summary>استخدام التطبيق على iPhone وبدون اتصال</summary><p class="small">من Safari اختر «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». بعد تحميل التطبيق أول مرة، يمكنك إدخال النص وتصديره بصيغة CSV دون اتصال. قراءة الملفات والصور وتصدير Excel قد تحتاج اتصالًا لتحميل المحركات. لا تُرفع ملفاتك إلى خادم التحويل ولا يوجد تنبيه في الخلفية لهذا التطبيق.</p></details>
 </div>
-<script async src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script><script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script async src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script><script async src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script><script async src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <script src="./table-draft.js"></script>
 <script src="./ocr-grid.js"></script>
+<script src="./table-workbook.js"></script>
+<script src="./table-editor.js"></script>
+<script src="./table-batch.js"></script>
+<script src="./table-offline.js"></script>
+<script src="./table-vision.js"></script>
 <script>
-let mode='image',selectedFile=null,rows=[],processing=false,activeCell=null,lastDeletion=null;
+let mode='image',selectedFile=null,selectedImages=[],rows=[],sheets=[],sheetIndex=0,processing=false,activeCell=null;
+const edits=TableEditor.history();
+let revision=0,readyShare=null,exporting=false;
+function snapshot(){return {rows:sheets.length?[]:rows,sheets,sheetIndex}}
+function applyState(state){
+ sheets=state.sheets||[];sheetIndex=state.sheetIndex||0;rows=sheets[sheetIndex]?.rows||state.rows;
+}
+function changed(){revision++;readyShare=null;if(document.getElementById('shareExcel'))document.getElementById('shareExcel').textContent='مشاركة Excel'}
+function recordEdit(){edits.record(snapshot());changed();syncEditor()}
+function restoreEdit(kind){
+ if(processing)return;
+ document.activeElement?.blur();
+ const state=edits[kind](snapshot());if(!state)return;
+ applyState(state);changed();render();saveDraft(true);
+ syncEditor(kind==='undo'?'تم التراجع عن آخر تعديل.':'أُعيد آخر تعديل.');
+}
+function tableCheck(n,w){if(n>5000||w>150||n*w>30000)throw new Error('وصل الجدول إلى الحد الأقصى للخلايا.');}
+function allowGrowth(n,w){
+ try{tableCheck(n,w);if(sheets.length&&sheets.reduce((sum,s,i)=>sum+(i===sheetIndex?n*w:s.rows.length*s.rows[0].length),0)>30000)throw new Error('وصل المصنف إلى الحد الأقصى للخلايا.');return true}
+ catch(error){setStatus(error.message);return false}
+}
 const $=id=>document.getElementById(id);
 const setStatus=t=>$('status').textContent=t;
 const setExportStatus=t=>$('exportStatus').textContent=t;
@@ -76,7 +119,7 @@ function saveDraft(force=false){
   clearTimeout(draftTimer);
   if(!draftCheckbox.checked||(!force&&!draftDirty))return;
   try {
-    draftStore().write(rows);lastSavedRaw=localStorage.getItem(DRAFT_KEY);draftDirty=false;
+    draftStore().write(rows,sheets,sheetIndex);lastSavedRaw=localStorage.getItem(DRAFT_KEY);draftDirty=false;
     setDraftStatus('تم حفظ الجدول محليًا. صدّره لنسخة مستقلة؛ قد يمسح النظام بيانات المواقع.');
   } catch(e) {
     setDraftStatus('تعذّر حفظ أحدث التعديلات محليًا. صدّر الجدول قبل المغادرة؛ قد تبقى آخر نسخة محفوظة.');
@@ -101,16 +144,17 @@ addEventListener('storage',event=>{
   clearTimeout(draftTimer);draftDirty=false;draftCheckbox.checked=false;
   setDraftStatus('تغيّرت المسودة في نافذة أخرى. بقي جدولك مفتوحًا دون حفظ تلقائي حتى تختار تفعيله.');
 });
-function hasTableData(){return rows.some(r=>r.some(v=>String(v??'').trim()))}
+function hasTableData(){return (sheets.length?sheets:[{rows}]).some(s=>s.rows.some(r=>r.some(v=>String(v??'').trim())))}
 function allowReplace(){return !hasTableData()||confirm('استبدال الجدول الحالي؟ صدّره أولًا إذا أردت الاحتفاظ به.')}
 
 function syncActions(){
   $('processBtn').disabled=processing||!selectedFile;
-  $('enhanceImage').disabled=processing;
+  for(const id of ['enhanceImage','imageOutput','pdfSheets','visionEnabled','visionEndpoint','visionToken','activeSheetSelect','manualText']) $(id).disabled=processing;
+  document.querySelectorAll('#editor [contenteditable]').forEach(c=>{c.contentEditable=processing?'false':(cellPlainText?'plaintext-only':'true')});
   $('fileActions').hidden=mode==='manual';
   document.querySelectorAll('.tab,.source-pane button:not(#processBtn),input[type=file]').forEach(b=>b.disabled=processing);
 }
-function busy(v){processing=v;$('spin').style.display=v?'inline-block':'none';syncActions();syncEditor()}
+function busy(v){processing=v;$('spin').style.display=v?'inline-block':'none';syncActions();syncEditor();stats()}
 function normalizeDigits(s){return String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.').replace(/٬/g,',')}
 function scalar(value){
   const source=String(value??'');
@@ -119,23 +163,22 @@ function scalar(value){
   const n=Number(source);
   return Number.isFinite(n)&&String(n)===source&&source.replace(/[-.]/g,'').length<=15?n:source;
 }
-function excelRows(table,allText){
-  return table.map((row,i)=>row.map(value=>allText||!i?String(value??''):scalar(value)));
-}
 function excelPreview(table){
-  let numbers=0,textLikeNumbers=0;
-  for(let i=1;i<table.length;i++)for(const value of table[i]){
-    if(typeof scalar(value)==='number')numbers++;
-    else if(/^[+-]?(?:\d[\d.,]*|[.,]\d+)$/.test(normalizeDigits(value).trim()))textLikeNumbers++;
-  }
-  return {numbers,textLikeNumbers};
+ let numbers=0,dates=0,textLikeNumbers=0;
+ for(const row of table.slice(1))for(const value of row){
+  const v=TableWorkbook.typed(value);
+  if(typeof v==='number')numbers++;
+  else if(v instanceof Date)dates++;
+  else if(/^[+-]?(?:\d[\d.,]*|[.,]\d+)$/.test(normalizeDigits(value).trim()))textLikeNumbers++;
+ }
+ return {numbers,dates,textLikeNumbers};
 }
 function syncEditor(message){
   $('deleteRow').disabled=processing||!activeCell||activeCell.row===0;
   $('deleteColumn').disabled=processing||!activeCell||(rows[0]?.length||0)<2;
-  const undo=$('undoDeletion');
-  undo.disabled=processing||!lastDeletion;
-  if(lastDeletion)undo.textContent=lastDeletion.kind==='row'?'تراجع عن حذف الصف':'تراجع عن حذف العمود';
+  $('undoDeletion').disabled=processing||!edits.canUndo();
+  $('redoEdit').disabled=processing||!edits.canRedo();
+  for(const id of ['exportExcel','shareExcel','exportCsv','copyButton']) if(processing)$(id).disabled=true;
   if(message)$('tableSelection').textContent=message;
 }
 function markCell(cell,row,column){
@@ -146,22 +189,29 @@ function markCell(cell,row,column){
   }
   syncEditor(row===0?'عناوين الجدول · العمود '+(column+1):'الصف '+row+' · العمود '+(column+1));
 }
-function clearUndo(){lastDeletion=null;syncEditor()}
+const cellPlainText=(()=>{const el=document.createElement('div');el.contentEditable='plaintext-only';return el.contentEditable==='plaintext-only'})();
 let statsFrame=null;
 function queueStats(){if(statsFrame===null)statsFrame=requestAnimationFrame(()=>{statsFrame=null;stats()})}
 function editable(cell,value,set,row,column){
-  cell.contentEditable='plaintext-only';
-  if(cell.contentEditable!=='plaintext-only') cell.contentEditable='true';
+  cell.contentEditable=processing?'false':(cellPlainText?'plaintext-only':'true');
   cell.spellcheck=false;cell.textContent=value??'';
+  let recorded=false;
   cell.addEventListener('focus',()=>markCell(cell,row,column));
-  cell.addEventListener('input',()=>{markCell(cell,row,column);clearUndo();set(cell.textContent);queueStats();queueDraft()});
+  cell.addEventListener('input',()=>{
+    if(processing)return;
+    if(!recorded){recordEdit();recorded=true}else changed();
+    markCell(cell,row,column);set(cell.textContent);queueStats();queueDraft();
+  });
   cell.addEventListener('blur',()=>{
-    const current=cell.textContent;
-    if(current!==String(value??'')) {
-      const normalized=normalizeDigits(current);
-      if(/^[+-]?[\d.,]+$/.test(normalized)&&/\d/.test(normalized))cell.textContent=normalized;
-      clearUndo();set(cell.textContent);stats();queueDraft();value=cell.textContent;
-    }
+    if(!recorded)return;
+    const normalized=normalizeDigits(cell.textContent);
+    if(/^[+-]?[\d.,]+$/.test(normalized)&&/\d/.test(normalized))cell.textContent=normalized;
+    set(cell.textContent);changed();stats();queueDraft();recorded=false;
+  });
+  if(!cellPlainText)cell.addEventListener('paste',e=>{
+    e.preventDefault();
+    const plain=e.clipboardData?.getData('text/plain')||'';
+    document.execCommand('insertText',false,plain);
   });
   cell.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cell.blur()}});
 }
@@ -175,6 +225,9 @@ function render(){
     rows.slice(1).forEach((r,i)=>{const tr=document.createElement('tr');nextBody.append(tr);for(let c=0;c<head.length;c++)editable(tr.insertCell(),r[c],v=>rows[i+1][c]=v,i+1,c)});
   }
   thead.replaceChildren(nextHead);tbody.replaceChildren(nextBody);
+  $('sheetPicker').hidden=sheets.length<2;
+  $('activeSheetSelect').replaceChildren(...sheets.map((s,i)=>new Option(s.name||('ورقة '+(i+1)),String(i))));
+  $('activeSheetSelect').value=String(sheetIndex);
   $('editor').hidden=!rows.length;$('emptyTable').hidden=!!rows.length;
   setExportStatus('');stats();
 }
@@ -188,13 +241,14 @@ function stats(){
   }
   $('rowsStat').textContent=body.length;$('colsStat').textContent=cols;
   $('numsStat').textContent=nums;$('emptyStat').textContent=empty;
-  const {numbers,textLikeNumbers}=excelPreview(rows);
+  const {numbers,dates,textLikeNumbers}=excelPreview(rows);
   $('excelPreview').textContent=$('excelMode').value==='text'
     ?'ستُحفظ كل الخلايا كنص كما تظهر في الجدول، حتى الأرقام. لا يؤثر هذا الخيار على CSV.'
-    :numbers+' خلية تُحفظ كرقم · '+textLikeNumbers+' خلية تشبه الأرقام تُحفظ كنص لحماية صيغتها (مثل 0012).';
+    :numbers+' رقم · '+dates+' تاريخ بصيغة سنة-شهر-يوم · '+textLikeNumbers+' قيمة رقمية محفوظة كنص لحماية صيغتها (مثل 0012).'+(sheets.length>1?' المعاينة للورقة الحالية؛ Excel يشمل كل الأوراق.':'');
   const hasData=rows.some(r=>r.some(v=>String(v??'').trim()));
-  $('excelReview').hidden=!hasData;
-  for(const id of ['exportExcel','shareExcel','exportCsv','copyButton']) $(id).disabled=!hasData;
+  $('excelReview').hidden=!hasTableData();
+  $('excelTotals').disabled=$('excelMode').value==='text';
+  for(const id of ['exportExcel','shareExcel','exportCsv','copyButton']) $(id).disabled=processing||((id==='exportExcel'||id==='shareExcel')&&(exporting||!hasTableData()))||((id==='exportCsv'||id==='copyButton')&&!hasData);
 }
 function csvRows(text){
   const rows=[];let row=[],field='',quoted=false;
@@ -221,7 +275,7 @@ function shape(data){
   return parsed;
 }
 function withHeader(parsed,inferHeader){
-  if(inferHeader&&parsed.length&&parsed[0].every(x=>!x.trim()||/^[+-]?\d[\d,.]*$/.test(normalizeDigits(x.trim()))))
+  if(inferHeader&&parsed.length&&parsed.length<5000&&(parsed.length+1)*parsed[0].length<=30000&&parsed[0].every(x=>!x.trim()||/^[+-]?\d[\d,.]*$/.test(normalizeDigits(x.trim()))))
     parsed.unshift(parsed[0].map((_,i)=>`عمود ${i+1}`));
   return parsed;
 }
@@ -239,50 +293,42 @@ function scoreText(text){let t=normalizeDigits(text||''),len=t.replace(/\s/g,'')
 function acceptRows(next,success,empty){
   if(!next.length){setStatus(empty+(rows.length?' لم يتغير جدولك الحالي.':''));return false}
   if(!allowReplace()){setStatus('أُلغي الاستبدال. جدولك الحالي لم يتغير.');return false}
-  clearUndo();rows=next;render();saveDraft(true);setStatus(success);return true;
+  recordEdit();sheets=[];sheetIndex=0;rows=next;render();saveDraft(true);setStatus(success);return true;
 }
 function smartFix(){
-  clearUndo();rows=rows.map(r=>r.map(value=>{const text=String(value??'').trim(),normalized=normalizeDigits(text);return /^[+-]?[\d.,]+$/.test(normalized)?normalized:text}));
+  if(processing)return;recordEdit();const fixed=rows.map(r=>r.map(value=>{const text=String(value??'').trim(),normalized=normalizeDigits(text);return /^[+-]?[\d.,]+$/.test(normalized)?normalized:text}));
+  rows=fixed;if(sheets.length)sheets[sheetIndex].rows=fixed;
   render();saveDraft(true);setStatus('تم تنظيف المسافات المحيطة وتوحيد الأرقام في الخلايا الرقمية.');
 }
-function startEmpty(){if(!allowReplace())return;clearUndo();rows=[['',''],['','']];render();saveDraft(true);setStatus('جدول يدوي. اكتب أسماء الأعمدة ثم البيانات.');$('dataTable').querySelector('th')?.focus()}
-function addRow(){if(processing)return;clearUndo();rows.push(Array(rows[0].length).fill(''));render();saveDraft(true);$('dataTable').tBodies[0].lastElementChild?.cells[0]?.focus()}
-function addCol(){if(processing)return;clearUndo();rows.forEach(r=>r.push(''));render();saveDraft(true);$('dataTable').tHead.rows[0]?.lastElementChild?.focus()}
+function startEmpty(){if(processing||!allowReplace())return;recordEdit();sheets=[];sheetIndex=0;rows=[['',''],['','']];render();saveDraft(true);setStatus('جدول يدوي. اكتب أسماء الأعمدة ثم البيانات.');$('dataTable').querySelector('th')?.focus()}
+function addRow(){if(processing||!allowGrowth(rows.length+1,rows[0].length))return;recordEdit();rows.push(Array(rows[0].length).fill(''));render();saveDraft(true);$('dataTable').tBodies[0].lastElementChild?.cells[0]?.focus()}
+function addCol(){if(processing||!allowGrowth(rows.length,rows[0].length+1))return;recordEdit();rows.forEach(r=>r.push(''));render();saveDraft(true);$('dataTable').tHead.rows[0]?.lastElementChild?.focus()}
 function deleteSelection(kind){
-  if(processing||!activeCell)return;
-  if(kind==='row'){
-    const index=activeCell.row;
-    if(index===0||!rows[index])return;
-    lastDeletion={kind,index,values:rows.splice(index,1)[0]};
-  }else{
-    const index=activeCell.column;
-    if((rows[0]?.length||0)<2||index>=rows[0].length)return;
-    lastDeletion={kind,index,values:rows.map(row=>row.splice(index,1)[0])};
-  }
-  render();saveDraft(true);
-  syncEditor(kind==='row'?'حُذف الصف المحدد. يمكنك التراجع قبل أي تعديل آخر.':'حُذف العمود المحدد. يمكنك التراجع قبل أي تعديل آخر.');
+ if(processing||!activeCell)return;
+ const {row,column}=activeCell;
+ if(kind==='row'&&row>0&&rows[row]){recordEdit();rows.splice(row,1)}
+ else if(kind==='column'&&rows[0]?.length>1&&column<rows[0].length){recordEdit();rows.forEach(r=>r.splice(column,1))}
+ else return;
+ render();saveDraft(true);syncEditor('تم الحذف. يمكنك التراجع أو الإعادة.');
 }
-function undoDeletion(){
-  if(processing||!lastDeletion)return;
-  const {kind,index,values}=lastDeletion;
-  lastDeletion=null;
-  if(kind==='row')rows.splice(index,0,values);
-  else rows.forEach((row,i)=>row.splice(index,0,values[i]));
-  render();saveDraft(true);
-  syncEditor(kind==='row'?'أُعيد الصف بكل قيمه.':'أُعيد العمود بكل قيمه.');
-}
+$('activeSheetSelect').addEventListener('change',()=>{
+ if(processing)return;
+ sheetIndex=Number($('activeSheetSelect').value);rows=sheets[sheetIndex].rows;
+ render();saveDraft(true);
+});
 function clearAll(){
   if(processing)return;
-  if(rows.some(r=>r.some(v=>String(v??'').trim()))&&!confirm('مسح الجدول والعمل الحالي؟'))return;
-  clearUndo();selectedFile=null;rows=[];$('manualText').value='';
+  if(hasTableData()&&!confirm('مسح الجدول والعمل الحالي؟'))return;
+  recordEdit();selectedFile=null;selectedImages=[];rows=[];sheets=[];sheetIndex=0;$('manualText').value='';
   document.querySelectorAll('input[type=file]').forEach(i=>i.value='');
   $('preview').style.display='none';$('canvas').style.display='none';setStatus('تم مسح العمل الحالي.');render();saveDraft(true);syncActions()
 }
 function parseManual(){
+  if(processing)return;
   try{acceptRows(tableFromText($('manualText').value,{inferHeader:true}),'تم تحويل النص إلى جدول. راجع النتائج قبل التصدير.','لا يوجد نص جدولي قابل للتحويل.')}
   catch(e){setStatus('لم يُقرأ النص: '+e.message)}
 }
-$('excelMode').addEventListener('change',()=>{setExportStatus('');stats()});
+for(const id of ['excelMode','excelTotals'])$(id).addEventListener('change',()=>{changed();setExportStatus('');stats()});
 async function shareExportFile(data,name,type,downloadFallback,feedback){
  const file=new File([data],name,{type});
  const payload={files:[file]};
@@ -296,19 +342,25 @@ async function shareExportFile(data,name,type,downloadFallback,feedback){
  }
  downloadFallback(name,data,type);feedback('المشاركة غير متاحة؛ بدأ تنزيل الملف.');
 }
-function exportXLSX(share=false){
-  try{
-    if(!globalThis.XLSX)throw new Error('لم يتم تحميل محرك Excel. أعد الاتصال، أو صدّر CSV.');
-    const ws=XLSX.utils.aoa_to_sheet(excelRows(rows,$('excelMode').value==='text'));
-    const range=XLSX.utils.decode_range(ws['!ref']||'A1');
-    ws['!cols']=Array.from({length:range.e.c+1},(_,c)=>({wch:rows.reduce((w,row)=>Math.max(w,Math.min(48,String(row[c]??'').length+2)),12)}));
-    ws['!autofilter']={ref:XLSX.utils.encode_range(range)};
-    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'الجدول');
-    const data=XLSX.write(wb,{bookType:'xlsx',type:'array'}),name='smart-table.xlsx',type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-    if(share)return shareExportFile(data,name,type,(fileName,bytes,mime)=>downloadBlob(bytes,fileName,mime),setExportStatus);
-    downloadBlob(data,name,type);
-    setExportStatus('بدأ تنزيل ملف Excel.');
-  }catch(e){setExportStatus('تعذّر تصدير Excel: '+e.message)}
+async function exportXLSX(share=false){
+ if(processing||exporting)return;
+ try{
+  if(!globalThis.ExcelJS)throw new Error('لم يتم تحميل محرك Excel. أعد الاتصال أو نزّل حزمة العمل دون اتصال.');
+  const type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',name='smart-table.xlsx';
+  if(share&&readyShare?.revision===revision)return shareExportFile(readyShare.data,name,type,(n,b,t)=>downloadBlob(b,n,t),setExportStatus);
+  const version=revision, allText=$('excelMode').value==='text';
+  exporting=true;stats();
+  const workbook=TableWorkbook.build(ExcelJS,sheets.length?sheets:[{name:'الجدول',rows}],{allText,totals:$('excelTotals').checked});
+  const data=await workbook.xlsx.writeBuffer();
+  if(revision!==version){setExportStatus('تغيّر الجدول أو إعدادات التصدير. اضغط مجددًا لإخراج آخر نسخة.');return}
+  if(share){
+   readyShare={revision,data};
+   if(navigator.userActivation?.isActive)return shareExportFile(data,name,type,(n,b,t)=>downloadBlob(b,n,t),setExportStatus);
+   $('shareExcel').textContent='مشاركة الملف الجاهز';
+   setExportStatus('الملف جاهز. اضغط «مشاركة الملف الجاهز» لفتح المشاركة.');
+  }else{downloadBlob(data,name,type);setExportStatus('بدأ تنزيل ملف Excel.');}
+ }catch(e){setExportStatus('تعذّر تصدير Excel: '+e.message)}
+ finally{exporting=false;stats()}
 }
 function exportCSV(){
   const csv=rows.map(r=>r.map(v=>{
@@ -386,7 +438,7 @@ async function preprocessImage(file,enhanced){
 async function runOCR(source,lang,label){
   setStatus('جاري قراءة الصورة. اللغة: '+label);
   const progress=$('ocrProgress');
-  const worker=await Tesseract.createWorker(lang,1,{logger:m=>{
+  const worker=await Tesseract.createWorker(lang,1,{...TableOffline.ocrOptions,logger:m=>{
     if(m.status!=='recognizing text'||!Number.isFinite(m.progress))return;
     progress.hidden=false;
     progress.textContent='تقدّم القراءة: '+Math.round(Math.max(0,Math.min(1,m.progress))*100)+'%';
@@ -417,27 +469,33 @@ async function ocrImage(file){
   return geometry?{data:withHeader(shape(geometry),true),grid:true}:
     {data:tableFromText(best.text,{inferHeader:true}),grid:false};
 }
-async function pdfText(file){
+async function pdfText(file,separate=false){
   setStatus('جاري قراءة PDF...');
   const pdfjsLib=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
   const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
   try {
-    const all=[];
+    const all=[], pages=[];
+    if(separate&&pdf.numPages>30)throw new Error('الحد الأقصى 30 صفحة عند اختيار ورقة لكل صفحة.');
     for(let p=1;p<=pdf.numPages;p++){
       const page=await pdf.getPage(p),txt=await page.getTextContent();
-      let line=[],lastY;
+      let line=[],lastY;const lines=separate?[]:all;
       for(const item of txt.items){
         if(typeof item.str!=='string')continue;
         const y=item.transform?.[5];
-        if(line.length&&lastY!=null&&y!=null&&Math.abs(y-lastY)>3){all.push(line.join('\t'));line=[]}
+        if(line.length&&lastY!=null&&y!=null&&Math.abs(y-lastY)>3){lines.push(line.join('\t'));line=[]}
         if(item.str.trim())line.push(item.str);
-        if(item.hasEOL&&line.length){all.push(line.join('\t'));line=[]}
+        if(item.hasEOL&&line.length){lines.push(line.join('\t'));line=[]}
         lastY=y;
       }
-      if(line.length)all.push(line.join('\t'));
+      if(line.length)lines.push(line.join('\t'));
+      if(separate){
+        const parsed=tableFromText(lines.join('\n'),{inferHeader:true});
+        if(parsed.length)pages.push({name:'صفحة '+p,rows:parsed});
+      }
+      page.cleanup();
     }
-    return all.join('\n');
+    return separate?{pages,total:pdf.numPages}:all.join('\n');
   } finally {await pdf.destroy()}
 }
 async function wordRows(file){
@@ -450,50 +508,150 @@ async function wordRows(file){
   const data=shape(tables.flatMap(t=>Array.from(t.rows).map(row=>Array.from(row.cells).flatMap(c=>[Array.from(c.children).filter(x=>x.tagName!=='TABLE').map(x=>x.textContent).join('\n')||c.textContent,...Array(Math.max(0,Math.min(c.colSpan,150)-1)).fill('')]))));
   return {data,note:tables.length>1?' جُمعت صفوف الجداول بالتتابع؛ راجع الفصل بينها.':''};
 }
+function acceptSheets(entries,success){
+ if(!entries.length){setStatus('لم نجد جداول قابلة للاستخراج. لم يتغير عملك الحالي.');return false}
+ if(entries.reduce((n,s)=>n+s.rows.length*s.rows[0].length,0)>30000)throw Error('إجمالي الخلايا يتجاوز حد المصنف.');
+ if(!allowReplace()){setStatus('أُلغي الاستبدال. جدولك الحالي لم يتغير.');return false}
+ for(const entry of entries)entry.name=String(entry.name).slice(0,120);
+ recordEdit();sheets=entries;sheetIndex=0;rows=sheets[0].rows;render();saveDraft(true);setStatus(success);return true;
+}
+async function visionImage(file){
+ const endpoint=$('visionEndpoint').value.trim(),token=$('visionToken').value.trim();
+ let server;
+ try{
+  server=new URL(endpoint);
+  if(server.protocol!=='https:'||server.username||server.password||server.search||server.hash)throw Error();
+ }catch{throw Error('أدخل رابط HTTPS لخادمك دون بيانات دخول أو معلمات.')}
+ if(!/^[A-Za-z0-9_-]{32,256}$/.test(token))throw Error('أدخل رمز وصول الخادم، وليس مفتاح مزوّد الذكاء الاصطناعي.');
+ if(!confirm('إرسال نسخة من هذه الصورة إلى '+server.host+' للقراءة بالذكاء الاصطناعي؟ قد تُحتسب تكلفة لدى مزوّد الخدمة.'))return false;
+ setStatus('جاري تجهيز نسخة للصورة وإرسالها إلى خادمك...');
+ // Decode and rasterize locally so original filename and photo metadata are never sent.
+ await preprocessImage(file,false);
+ const image=await new Promise((resolve,reject)=>$('canvas').toBlob(
+   b=>b?resolve(b):reject(Error('تعذّر تجهيز نسخة للصورة.')),'image/jpeg',.88));
+ const data=await TableVision.extract({endpoint,token,image,approved:true});
+ return acceptRows(data,'استُخرج الجدول بالذكاء الاصطناعي. راجع كل خلية، خصوصًا الأرقام.','لم نجد جدولًا قابلاً للقراءة.');
+}
 async function processCurrent(){
   if(processing||!selectedFile||mode==='manual')return;
-  const file=selectedFile;busy(true);
+  const file=selectedFile;document.activeElement?.blur();busy(true);
   try{
-    if(file.size>25*1024*1024)throw new Error('الحد الأقصى للملف 25 MB.');
+    if(file.size>25*1024*1024&&selectedImages.length<2)throw new Error('الحد الأقصى للملف 25 MB.');
     if(mode==='word'){
       const result=await wordRows(file);acceptRows(result.data,'تم استخراج بيانات Word. راجع النتائج.'+result.note,'لم نجد بيانات قابلة للاستخراج من Word.');return;
     }
-    if(mode==='image'&&!globalThis.Tesseract)throw new Error('لم يتم تحميل قارئ الصور. تحقّق من الاتصال.');
     if(mode==='image'){
+      if($('visionEnabled').checked){
+        if(selectedImages.length!==1)throw Error('AI Vision لصورة واحدة فقط. أوقفه لمعالجة الدفعة محليًا.');
+        try{if(await visionImage(file))$('visionEnabled').checked=false}catch(e){throw Error(e.message+' يمكنك إيقاف AI Vision والمحاولة محليًا.')}
+        return;
+      }
+      if(!globalThis.Tesseract)throw new Error('لم يتم تحميل قارئ الصور. تحقّق من الاتصال أو نزّل حزمة العمل دون اتصال.');
+      if(selectedImages.length>1){
+        const pack=await TableBatch.collect(selectedImages,ocrImage,(i,n)=>{
+          $('batchStatus').textContent='الصورة '+i+' من '+n;
+        });
+        if(!pack.sheets.length)throw Error('لم تُقرأ أي صورة: '+pack.failed.map(f=>f.name+' ('+f.error+')').join('، '));
+        const feedback='تمت قراءة '+pack.sheets.length+' من '+selectedImages.length+' صور.'+
+         (pack.failed.length?' تعذّرت قراءة: '+pack.failed.map(f=>f.name+' ('+f.error+')').join('، ')+'.':'')+' راجع الخلايا قبل التصدير.';
+        if($('imageOutput').value==='sheets')acceptSheets(pack.sheets,feedback);
+        else{
+          let merged;
+          try{merged=TableBatch.merge(pack.sheets)}catch{acceptSheets(pack.sheets,feedback+' حُفظت النتائج كأوراق منفصلة لتجاوز حد الدمج.');return}
+          acceptRows(merged,feedback,'لم نجد خلايا قابلة للدمج.');
+        }
+        return;
+      }
       const result=await ocrImage(file);
       acceptRows(result.data,result.grid?'تم توزيع النص على خلايا الشبكة المكتشفة. راجع الخلايا قبل التصدير.':
         'تم استخراج النص دون الاعتماد على حدود الخلايا. راجع توزيع الأعمدة قبل التصدير.',
         'لم تظهر قراءة قابلة للاستخدام. جرّب صورة أوضح أو أوقف تحسين الصورة.');
       return;
     }
-    const text=await pdfText(file);
-    acceptRows(tableFromText(text,{inferHeader:true}),'تم استخراج البيانات. راجع الخلايا قبل التصدير.',
+    const separate=$('pdfSheets').checked,result=await pdfText(file,separate);
+    if(separate){
+     const skipped=result.total-result.pages.length;
+     acceptSheets(result.pages,'تم استخراج '+result.pages.length+' صفحات نصية.'+(skipped?' صفحات بلا نص قابل للاستخراج: '+skipped+'.':''));
+    }else acceptRows(tableFromText(result,{inferHeader:true}),'تم استخراج البيانات. راجع الخلايا قبل التصدير.',
       'لا يوجد نص قابل للاستخراج. إذا كان PDF مصورًا، جرّب رفع الصفحة كصورة.');
   } catch(e){
-    setStatus('لم يكتمل الاستخراج: '+(e.message||e)+(rows.length?' لم يتغير جدولك الحالي.':''));
-  } finally {const progress=$('ocrProgress');progress.hidden=true;progress.textContent='';busy(false)}
+    setStatus('لم يكتمل الاستخراج: '+(e.message||e)+(hasTableData()?' لم يتغير جدولك الحالي.':''));
+  } finally {
+    const progress=$('ocrProgress');progress.hidden=true;progress.textContent='';$('batchStatus').textContent='';busy(false);
+  }
+}
+function chooseImages(files){
+ if(processing||!files.length)return;
+ if(files.length>TableBatch.MAX_FILES||files.reduce((n,f)=>n+f.size,0)>TableBatch.MAX_TOTAL){
+  setStatus('اختر حتى 10 صور بإجمالي لا يزيد على 75 MB. لم يتغير الاختيار السابق.');return;
+ }
+ selectedImages=files;selectedFile=files[0];$('canvas').style.display='none';
+ if(files.length>1)$('visionEnabled').checked=false;
+ setStatus(files.length>1?'الصور المحددة بالترتيب: '+files.map(f=>f.name).join('، '):'الملف المحدد: '+files[0].name);syncActions();
 }
 for(const id of ['cameraInput','imageInput','pdfInput','wordInput']){
   $(id).addEventListener('change',e=>{
-    const file=e.target.files[0];e.target.value='';
-    if(!file)return;
-    selectedFile=file;$('canvas').style.display='none';setStatus('الملف المحدد: '+file.name);syncActions();
+    const files=Array.from(e.target.files);e.target.value='';
+    if(!files.length||processing)return;
+    if(id==='imageInput'||id==='cameraInput'){chooseImages(files);return}
+    selectedFile=files[0];selectedImages=[];$('canvas').style.display='none';setStatus('الملف المحدد: '+selectedFile.name);syncActions();
   });
 }
+document.addEventListener('paste',e=>{
+ if(processing||mode!=='image'||e.defaultPrevented||e.target.closest?.('input,textarea,[contenteditable]'))return;
+ const files=Array.from(e.clipboardData?.items??[]).filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);
+ if(files.length){e.preventDefault();chooseImages(files)}
+});
+$('pasteImage').addEventListener('click',async()=>{
+ if(processing)return;
+ try{
+  const items=await navigator.clipboard.read(),files=[];
+  for(const item of items){
+   const type=item.types.find(x=>/^image\/(png|jpeg|webp|heic|heif)$/.test(x));if(!type)continue;
+   const blob=await item.getType(type);files.push(new File([blob],'لصق '+(files.length+1)+'.'+type.slice(6),{type}));
+  }
+  if(mode!=='image'||processing)return;
+  if(!files.length){setStatus('لا توجد صورة في الحافظة. انسخ صورة ثم أعد المحاولة.');return}
+  chooseImages(files);
+ }catch{if(mode==='image')setStatus('تعذّر الوصول إلى الحافظة. جرّب أمر «لصق» من النظام أو استخدم «رفع صور».')}
+});
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b)});
   mode=b.dataset.mode;['image','pdf','word','manual'].forEach(m=>$(m+'Pane').style.display=m===mode?'block':'none');
-  selectedFile=null;$('canvas').style.display='none';
+  selectedFile=null;selectedImages=[];$('visionEnabled').checked=false;$('canvas').style.display='none';
   setStatus(mode==='manual'?'ألصق النص ثم اضغط تحويل النص إلى جدول.':'اختر ملفًا من المصدر المحدد.');
   syncActions();
 });
 try{
-  const saved=draftStore().read();
+  const saved=draftStore().readWorkbook();
   if(saved!==null){
-    rows=saved;lastSavedRaw=localStorage.getItem(DRAFT_KEY);draftCheckbox.checked=true;
+    applyState(saved);lastSavedRaw=localStorage.getItem(DRAFT_KEY);draftCheckbox.checked=true;
     setDraftStatus('استعيد الجدول المحفوظ على هذا الجهاز.');
   }
 }catch{setDraftStatus('المسودة المحلية غير متاحة. لم تُستعد أي خلايا.')}
 syncActions();render();
-if('serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+async function refreshOffline(){
+ const button=$('offlineInstall');
+ try{
+  const ready=await TableOffline.isReady();
+  if(ready){$('offlineStatus').textContent='حزمة القراءة والتصدير متاحة حاليًا دون اتصال.';button.textContent='التحقق من حزمة العمل دون اتصال'}
+ }catch{/* storage may be unavailable in a private browser */}
+}
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('./service-worker.js').catch(()=>{$('offlineStatus').textContent='لم يبدأ التخزين المحلي. أعد فتح التطبيق على HTTPS.'});
+ navigator.serviceWorker.addEventListener('controllerchange',refreshOffline);
+ refreshOffline();
+}else{$('offlineInstall').disabled=true;$('offlineStatus').textContent='هذا المتصفح لا يدعم تنزيل الحزمة.'}
+$('offlineInstall').addEventListener('click',async()=>{
+ const button=$('offlineInstall'),bar=$('offlineProgress');
+ button.disabled=true;bar.hidden=false;bar.removeAttribute('value');
+ try{
+  $('offlineStatus').textContent='جاري تجهيز الحزمة...';
+  await TableOffline.install(({done,total})=>{
+   bar.max=total;bar.value=done;$('offlineStatus').textContent='الملفات المكتملة: '+done+' / '+total;
+  });
+  await refreshOffline();
+ }catch(e){$('offlineStatus').textContent='لم تكتمل الحزمة: '+e.message+' أعد المحاولة وأنت متصل.'}
+ finally{bar.hidden=true;button.disabled=false}
+});
 </script></body></html>

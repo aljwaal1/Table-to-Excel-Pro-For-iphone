@@ -30,3 +30,13 @@ test('Table drafts permit only bounded string cell arrays', ()=>{
   const draft=createDraft(storage,'fixture');
   for(const rows of [ [ ['x'],['y','z'] ], [ [1] ], Array.from({length:5001},()=>['x']), [Array(151).fill('')] ]) assert.throws(()=>draft.write(rows),/مسودة/);
 });
+
+test('preserves all workbook sheets and visible edit pointer across reload while reading v1 drafts',()=>{
+ const memory=new Map(),storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
+ const {createDraft}=require('../table-draft');
+ const draft=createDraft(storage,'legacy');
+ draft.write([['قديم']]);assert.deepEqual(draft.readWorkbook(),{rows:[['قديم']],sheets:[],sheetIndex:0});
+ const sheets=[{name:'a',rows:[['a']]},{name:'b',rows:[['b'],['0012']]}];
+ draft.write(sheets[1].rows,sheets,1);
+ assert.deepEqual(draft.readWorkbook(),{rows:sheets[1].rows,sheets,sheetIndex:1});
+});

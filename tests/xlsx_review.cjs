@@ -8,14 +8,14 @@ const fs=require('node:fs/promises');
   for(const width of [320,390]){
    const page=await browser.newPage({...devices['iPhone 13'],viewport:{width,height:780},acceptDownloads:true});
    const errors=[];page.on('pageerror',error=>errors.push(error.message));
-   if(process.env.XLSX_PATH)await page.route('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',route=>route.fulfill({path:process.env.XLSX_PATH,contentType:'text/javascript'}));
+   if(process.env.XLSX_PATH)await page.route('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',route=>route.fulfill({path:process.env.XLSX_PATH,contentType:'text/javascript'}));
    await page.route(/cdn\.jsdelivr\.net.*(tesseract|mammoth)/,route=>route.abort());
    await page.goto(process.env.URL,{waitUntil:'domcontentloaded'});
-   await page.waitForFunction(()=>!!window.XLSX);
+   await page.waitForFunction(()=>!!window.ExcelJS);
    await page.getByRole('button',{name:'نص',exact:true}).click();
    await page.locator('#manualText').fill('مرجع\tالقيمة\tرمز\n0012\t1200.5\t٢٫٥\n۰\t0\t=1+2');
    await page.getByRole('button',{name:'تحويل النص إلى جدول'}).click();
-   assert.match(await page.locator('#excelPreview').textContent(),/2 خلية تُحفظ كرقم · 3 خلية/);
+   assert.match(await page.locator('#excelPreview').textContent(),/4 رقم · 0 تاريخ/);
    for(const mode of ['auto','text']){
     await page.selectOption('#excelMode',mode);
     if(mode==='text')assert.match(await page.locator('#excelPreview').textContent(),/كل الخلايا كنص/);
@@ -27,11 +27,13 @@ from openpyxl import load_workbook
 # File is a randomly named Playwright download. Open binary bytes, not path suffix.
 with open(sys.argv[1], 'rb') as f:
  s=load_workbook(f).active
- assert (s['A2'].value, s['C2'].value, s['A3'].value, s['C3'].value)==('0012','٢٫٥','۰','=1+2')
+ assert (s['A2'].value,s['C3'].value)==('0012','=1+2')
  assert s['C3'].data_type=='s'
  if sys.argv[2]=='text':
+  assert (s['C2'].value,s['A3'].value)==('٢٫٥','۰')
   assert (s['B2'].value,s['B3'].value,s['B2'].data_type)==('1200.5','0','s')
  else:
+  assert (s['C2'].value,s['A3'].value)==(2.5,0)
   assert (s['B2'].value,s['B3'].value,s['B2'].data_type)==(1200.5,0,'n')
 `,path,mode],{encoding:'utf8'});
     assert.equal(check.status,0,check.stderr);

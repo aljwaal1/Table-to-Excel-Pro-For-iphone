@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM || '/usr/bin/chromium',args:['--no-sandbox']});
   try {
     const page = await browser.newPage({viewport:{width:320,height:680}});
-    if(process.env.XLSX_SCRIPT) await page.route('**/xlsx.full.min.js',async route=>route.fulfill({path:process.env.XLSX_SCRIPT}));
+    if(process.env.XLSX_SCRIPT) await page.route('**/exceljs.min.js',async route=>route.fulfill({path:process.env.XLSX_SCRIPT}));
     await page.goto(process.env.URL, {waitUntil:'domcontentloaded'});
     assert.equal(await page.locator('#rowsStat').textContent(),'0');
     assert.equal(await page.locator('#colsStat').textContent(),'0');
