@@ -2,8 +2,8 @@
 importScripts('./table-offline.js');
 const {ASSETS,CACHE:ENGINE,key} = TableOfflineConfig;
 const PREFIX = 'smart-table-shell-';
-const CACHE = PREFIX + 'v10-local-private';
-const SHELL = ['./index.html','./table-draft.js','./ocr-grid.js','./table-offline.js','./table-workbook.js','./table-editor.js','./table-batch.js','./manifest.json','./icon-192.png','./icon-512.png'];
+const CACHE = PREFIX + 'v11-local-workspace';
+const SHELL = ['./index.html','./table-draft.js','./table-projects.js','./ocr-grid.js','./table-offline.js','./table-workbook.js','./table-editor.js','./table-batch.js','./manifest.json','./icon-192.png','./icon-512.png'];
 const base = self.registration.scope;
 const byRoute = new Set(Object.keys(ASSETS).map(name=>key(name,base)));
 self.addEventListener('install', event => {

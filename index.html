@@ -49,12 +49,31 @@ body{background:radial-gradient(ellipse at 95% 0,#d7f2ec,transparent 55%),#f4f8f
 .options-stack{display:grid;gap:8px;margin-block:8px}.options-stack summary{min-height:44px;align-content:center;cursor:pointer}
 .options-stack input:not([type=checkbox]),.options-stack select{width:100%;font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:7px;background:#fff;color:var(--ink)}
 .options-stack label{display:block}.options-stack progress{width:100%}
+.project-box{display:grid;gap:9px;min-width:0}.project-box h2{margin:0}.project-box .small{margin:0}
+.project-box summary{min-height:44px;align-content:center;cursor:pointer;font-weight:700;color:var(--primary)}
+.project-fields{display:grid;gap:8px;margin-top:8px;min-width:0}.project-fields :is(input:not([type=file]),select){width:100%;min-height:44px;font:inherit;font-size:16px;padding:7px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+.project-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:7px}.project-buttons button{min-height:44px}
+#projectStatus{min-height:1.4em}#projectDirty{color:#854b04}[hidden]{display:none!important}
 @media(max-width:390px){.editor-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="hero"><div class="hero-title"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="5"/><path d="M8 20h32M8 29h32M19 20v18M30 20v18M15 15h9"/></svg><div><span>استخراج وتحرير محلي</span><h1>الجداول الذكية Pro</h1><p>أدخل بياناتك، راجعها، وصدّرها إلى Excel.</p></div></div></header>
+<section class="card project-box" id="projectBox" aria-labelledby="projectHeading">
+<h2 id="projectHeading">مساحة المشاريع</h2>
+<p class="small" id="projectCurrent">جدول مؤقت · لم يُفتح مشروع</p>
+<p class="small" id="projectDirty" hidden>تغييرات غير محفوظة في المشروع</p>
+<details id="projectSection"><summary>إدارة المشاريع والنسخ الاحتياطية</summary>
+<div class="project-fields">
+<p class="small">احفظ الجداول كمشاريع منفصلة على هذا الجهاز. حفظ المشروع يدوي؛ نزّل نسخة JSON قابلة للاستيراد لنقلها أو استعادتها.</p>
+<label for="projectPicker">المشاريع المحفوظة</label><select id="projectPicker"><option value="">لا يوجد مشروع محدد</option></select>
+<div class="project-buttons"><button class="secondary" type="button" id="projectOpen" disabled>فتح المحدد</button><button class="secondary" type="button" id="projectReturn" disabled>العودة للجدول المؤقت</button></div>
+<label for="projectTitle">اسم المشروع</label><input id="projectTitle" maxlength="80" type="text" placeholder="مثال: فواتير ديسمبر" dir="auto">
+<div class="project-buttons"><button type="button" id="projectSave" disabled>حفظ التعديلات</button><button class="secondary" type="button" id="projectCopy">حفظ كمشروع جديد</button><button class="secondary" type="button" id="projectExport">تنزيل نسخة JSON</button><button class="secondary" type="button" id="projectImportBtn">استيراد نسخة JSON</button></div>
+<input type="file" id="projectImport" accept=".json,application/json" hidden />
+<p class="small" id="projectStatus" role="status" aria-live="polite"></p>
+</div></details></section>
 <section class="card source" aria-labelledby="sourceTitle"><h2 id="sourceTitle">1. اختر مصدر البيانات</h2><div class="tabs" role="group" aria-label="مصدر الجدول"><button class="tab active" aria-pressed="true" data-mode="image">صورة</button><button class="tab" aria-pressed="false" data-mode="pdf">PDF</button><button class="tab" aria-pressed="false" data-mode="word">Word</button><button class="tab" aria-pressed="false" data-mode="manual">نص</button></div><div id="imagePane" class="source-pane"><div class="input-actions"><button class="btn" type="button" onclick="$('cameraInput').click()">📷 التقاط صورة</button><button class="btn secondary" type="button" onclick="$('imageInput').click()">رفع صور</button><button id="pasteImage" class="btn secondary" type="button">لصق صورة</button></div><input id="cameraInput" type="file" accept="image/*" capture="environment"><input id="imageInput" type="file" accept="image/*,.heic,.heif" multiple>
 <p class="small">يدعم القراءة بالعربية والإنجليزية. صوّر الجدول مستقيمًا بإضاءة واضحة.</p><label class="small ocr-option" for="enhanceImage"><input id="enhanceImage" type="checkbox" checked> تحسين الإضاءة والميل والكشف عن حدود الخلايا</label><div class="options-stack"><label for="imageOutput">نتيجة الصور المتعددة</label><select id="imageOutput"><option value="merge">دمج في جدول واحد</option><option value="sheets">ورقة Excel لكل صورة</option></select>
 </div><canvas id="canvas" class="preview"></canvas><img id="preview" class="preview" alt="معاينة الصورة"></div>
@@ -67,7 +86,7 @@ body{background:radial-gradient(ellipse at 95% 0,#d7f2ec,transparent 55%),#f4f8f
 <button type="button" class="secondary" id="offlineInstall">تنزيل حزمة العمل دون اتصال</button><progress id="offlineProgress" aria-label="تقدّم تنزيل الحزمة" hidden></progress><p id="offlineStatus" role="status" class="small"></p></details></section>
 <section class="card" aria-labelledby="editorTitle"><h2 id="editorTitle">2. راجع الجدول</h2><div class="grid"><div class="stat"><b id="rowsStat">0</b><span>صفوف</span></div><div class="stat"><b id="colsStat">0</b><span>أعمدة</span></div><div class="stat"><b id="numsStat">0</b><span>أرقام</span></div><div class="stat"><b id="emptyStat">0</b><span>فراغات</span></div></div>
 <div id="emptyTable" class="empty-table"><strong>لا يوجد جدول بعد</strong><p class="small">استخرج البيانات أولًا، أو ابدأ بجدول فارغ.</p><button class="secondary" onclick="startEmpty()">ابدأ جدولًا فارغًا</button></div>
-<div class="small"><label><input id="retainDraft" type="checkbox"> تذكّر الجدول الحالي على هذا الجهاز</label><p id="draftStatus" role="status" aria-live="polite">اختياري. لا يُحفظ الملف الأصلي أو الصورة.</p></div>
+<div class="small" id="legacyDraftBox"><label><input id="retainDraft" type="checkbox"> تذكّر الجدول الحالي على هذا الجهاز</label><p id="draftStatus" role="status" aria-live="polite">اختياري. لا يُحفظ الملف الأصلي أو الصورة.</p></div>
 <div id="editor" hidden><div class="options-stack" id="sheetPicker" hidden><label for="activeSheetSelect">الورقة التي تراجعها</label><select id="activeSheetSelect"></select></div><div class="editor-actions"><button class="good" onclick="addRow()">+ صف</button><button class="good" onclick="addCol()">+ عمود</button><button class="light" id="deleteRow" onclick="deleteSelection('row')" disabled>حذف الصف المحدد</button><button class="light" id="deleteColumn" onclick="deleteSelection('column')" disabled>حذف العمود المحدد</button><button class="secondary" id="undoDeletion" onclick="restoreEdit('undo')" disabled>تراجع</button><button class="secondary" id="redoEdit" onclick="restoreEdit('redo')" disabled>إعادة</button></div><p id="tableHelp" class="small">اضغط خلية لتعديلها أو تحديد صفها وعمودها. يبقى صف العناوين محفوظًا عند حذف صف.</p><div class="small selection-status" role="status" id="tableSelection">اختر خلية من الجدول.</div><div class="tablebox" role="region" aria-label="الجدول القابل للتعديل" tabindex="0"><table id="dataTable" aria-describedby="tableHelp"><thead></thead><tbody></tbody></table></div>
 <details class="editor-more"><summary>خيارات الجدول</summary><div class="row"><button class="secondary" onclick="smartFix()">تنظيف تنسيق النص والأرقام</button><button class="danger" onclick="clearAll()">مسح العمل الحالي</button></div></details></div></section>
 <section class="card" aria-labelledby="exportTitle"><h2 id="exportTitle">3. احفظ النتيجة</h2><p class="small">راجع كيف ستظهر القيم في Excel قبل التنزيل.</p><div id="excelReview" class="excel-review" hidden><label for="excelMode">طريقة حفظ الخلايا في Excel</label><select id="excelMode"><option value="auto">أرقام وتواريخ واضحة عند الإمكان</option><option value="text">كل الخلايا نصًا</option></select><label class="ocr-option"><input id="excelTotals" type="checkbox"> إضافة إجماليات للأعمدة الرقمية فقط</label><p id="excelPreview" class="small" role="status"></p></div><div class="export-actions"><button id="exportExcel" onclick="exportXLSX()" disabled>تنزيل Excel</button><button id="shareExcel" class="secondary" onclick="exportXLSX(true)" disabled>مشاركة Excel</button><button id="exportCsv" class="secondary" onclick="exportCSV()" disabled>CSV</button><button id="copyButton" class="light" onclick="copyTable()" disabled>نسخ</button></div><div id="exportStatus" role="status" aria-live="polite" class="small"></div></section>
@@ -75,6 +94,7 @@ body{background:radial-gradient(ellipse at 95% 0,#d7f2ec,transparent 55%),#f4f8f
 </div>
 <script async src="./vendor/v1/ocr/tesseract.min.js"></script><script async src="./vendor/v1/excel/exceljs.min.js"></script><script async src="./vendor/v1/word/mammoth.browser.min.js"></script>
 <script src="./table-draft.js"></script>
+<script src="./table-projects.js"></script>
 <script src="./ocr-grid.js"></script>
 <script src="./table-workbook.js"></script>
 <script src="./table-editor.js"></script>
@@ -82,13 +102,13 @@ body{background:radial-gradient(ellipse at 95% 0,#d7f2ec,transparent 55%),#f4f8f
 <script src="./table-offline.js"></script>
 <script>
 let mode='image',selectedFile=null,selectedImages=[],rows=[],sheets=[],sheetIndex=0,processing=false,activeCell=null;
-const edits=TableEditor.history();
+let edits=TableEditor.history();
 let revision=0,readyShare=null,exporting=false;
 function snapshot(){return {rows:sheets.length?[]:rows,sheets,sheetIndex}}
 function applyState(state){
  sheets=state.sheets||[];sheetIndex=state.sheetIndex||0;rows=sheets[sheetIndex]?.rows||state.rows;
 }
-function changed(){revision++;readyShare=null;if(document.getElementById('shareExcel'))document.getElementById('shareExcel').textContent='مشاركة Excel'}
+function changed(){revision++;readyShare=null;if(document.getElementById('shareExcel'))document.getElementById('shareExcel').textContent='مشاركة Excel';syncProjects()}
 function recordEdit(){edits.record(snapshot());changed();syncEditor()}
 function restoreEdit(kind){
  if(processing)return;
@@ -110,9 +130,10 @@ const draftStore=()=>globalThis.tableDraft.createDraft(localStorage,DRAFT_KEY);
 const draftCheckbox=$('retainDraft');
 const setDraftStatus=t=>$('draftStatus').textContent=t;
 let draftTimer,draftDirty=false,lastSavedRaw=null;
+let projectCurrent=null,projectSaved=-1,projectScratch=null;const projectStore=TableProjects.createStore();
 function saveDraft(force=false){
   clearTimeout(draftTimer);
-  if(!draftCheckbox.checked||(!force&&!draftDirty))return;
+  if(projectCurrent||!draftCheckbox.checked||(!force&&!draftDirty))return;
   try {
     draftStore().write(rows,sheets,sheetIndex);lastSavedRaw=localStorage.getItem(DRAFT_KEY);draftDirty=false;
     setDraftStatus('تم حفظ الجدول محليًا. صدّره لنسخة مستقلة؛ قد يمسح النظام بيانات المواقع.');
@@ -133,12 +154,111 @@ draftCheckbox.addEventListener('change',()=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()});
 addEventListener('pagehide',()=>saveDraft());
 addEventListener('storage',event=>{
-  if(!draftCheckbox.checked||!(event.key===DRAFT_KEY||event.key===null))return;
+  if(!(event.key===DRAFT_KEY||event.key===null))return;
+ if(projectCurrent){if(projectScratch&&event.newValue!==lastSavedRaw)projectScratch.keep=false;return;}
+ if(!draftCheckbox.checked)return;
   // During reload, the outgoing document can flush a draft already read by this one.
   if(event.key===DRAFT_KEY&&event.newValue===lastSavedRaw)return;
   clearTimeout(draftTimer);draftDirty=false;draftCheckbox.checked=false;
   setDraftStatus('تغيّرت المسودة في نافذة أخرى. بقي جدولك مفتوحًا دون حفظ تلقائي حتى تختار تفعيله.');
 });
+function projectDirty(){return !!projectCurrent&&(projectSaved!==revision||$('projectTitle').value.trim()!==projectCurrent.title);}
+function syncProjects(){
+ const lock=processing, name=projectCurrent?.title;
+ $('projectCurrent').textContent=name?'المشروع المفتوح: '+name:'جدول مؤقت · لم يُفتح مشروع';
+ $('projectDirty').hidden=!projectDirty();
+ $('legacyDraftBox').hidden=!!projectCurrent;
+ for(const id of ['projectPicker','projectTitle','projectCopy','projectExport','projectImportBtn'])$(id).disabled=lock;
+ $('projectSave').disabled=lock||!projectCurrent||!projectDirty();
+ $('projectOpen').disabled=lock||!$('projectPicker').value||$('projectPicker').value===projectCurrent?.id;
+ $('projectReturn').disabled=lock||!projectCurrent;
+}
+function projectNotice(message){$('projectStatus').textContent=message;}
+function projectClone(v){return typeof structuredClone==='function'?structuredClone(v):JSON.parse(JSON.stringify(v));}
+async function projectRefresh(preferred){
+ const list=await projectStore.list(), picker=$('projectPicker'), old=preferred||picker.value;
+ picker.replaceChildren(new Option('اختر مشروعًا محفوظًا',''),...list.map(p=>new Option(p.title+' · '+new Intl.DateTimeFormat('ar',{year:'numeric',month:'short',day:'numeric'}).format(p.updated),p.id)));
+ if(list.some(x=>x.id===old))picker.value=old;
+ syncProjects();
+}
+function projectName(){return $('projectTitle').value.trim();}
+function projectResetFiles(){
+ selectedFile=null;selectedImages=[];$('manualText').value='';
+ for(const id of ['cameraInput','imageInput','pdfInput','wordInput'])$(id).value='';
+ $('preview').style.display='none';$('canvas').style.display='none';
+}
+function projectEnter(meta,workbook,{keepEditor=false}={}){
+ if(!projectCurrent){
+  saveDraft();
+  clearTimeout(draftTimer);
+  projectScratch={workbook:projectClone(snapshot()),edits:keepEditor?TableEditor.history():edits,keep:draftCheckbox.checked};
+ }
+ projectCurrent=meta;draftCheckbox.checked=false;
+ if(!keepEditor){edits=TableEditor.history();projectResetFiles();applyState(workbook);changed();render();}
+ $('projectTitle').value=meta.title;
+ projectSaved=revision;syncProjects();
+}
+function projectCanSwitch(){
+ return !projectDirty()||confirm('هناك تغييرات غير محفوظة. المتابعة تعيدك إلى آخر نسخة محفوظة. أمتأكد؟');
+}
+async function projectRun(action){
+ if(processing||exporting)return;
+ document.activeElement?.blur();
+ busy(true);
+ try{await action();}
+ catch(e){projectNotice(e.message||'تعذّر إتمام العملية. لم يُمسح عملك الحالي.');}
+ finally{busy(false);}
+}
+$('projectPicker').onchange=syncProjects;
+$('projectTitle').oninput=syncProjects;
+$('projectSection').ontoggle=()=>{if($('projectSection').open&&!processing)projectRefresh().catch(e=>projectNotice(e.message));};
+$('projectOpen').onclick=()=>{
+ if(!projectCanSwitch())return;
+ const key=$('projectPicker').value;
+ projectRun(async()=>{const loaded=await projectStore.get(key);if(!loaded)throw Error('لم يعد هذا المشروع متاحًا.');projectEnter(loaded,loaded.workbook);projectNotice('فُتح المشروع المحفوظ.');});
+};
+$('projectReturn').onclick=()=>{
+ if(!projectCanSwitch())return;
+ projectRun(async()=>{
+  const scratch=projectScratch;projectCurrent=null;projectScratch=null;projectSaved=-1;
+  projectResetFiles();draftCheckbox.checked=!!scratch?.keep;draftDirty=false;
+  edits=scratch?.edits||TableEditor.history();applyState(scratch?.workbook||{rows:[],sheets:[],sheetIndex:0});changed();render();
+  $('projectTitle').value='';projectNotice('استعدت جدولك المؤقت كما كان قبل فتح المشروع.');
+ });
+};
+function projectWrite(copy){
+ return projectRun(async()=>{
+  const value={title:projectName(),workbook:snapshot()};
+  const meta=await projectStore.save(value,copy?null:projectCurrent);
+  projectEnter(meta,value.workbook,{keepEditor:true});
+  projectNotice(copy?'حُفظ مشروع جديد على هذا الجهاز.':'حُفظت أحدث التعديلات.');
+  try{await projectRefresh(meta.id);}catch{projectNotice('حُفظ المشروع. أعد فتح قائمة المشاريع لتحديثها.');}
+ });
+}
+$('projectSave').onclick=()=>{if(projectCurrent)projectWrite(false);};
+$('projectCopy').onclick=()=>projectWrite(true);
+$('projectExport').onclick=()=>{
+ if(processing)return;
+ document.activeElement?.blur();
+ try{
+  const data=TableProjects.encode({title:projectName()||projectCurrent?.title||'جدول مؤقت',workbook:snapshot()});
+  downloadBlob(data,'explapp-table-project.json','application/json;charset=utf-8');
+  projectNotice('بدأ تنزيل نسخة المشروع الحالية، بما فيها التعديلات الجديدة.');
+ }catch(e){projectNotice(e.message);}
+};
+$('projectImportBtn').onclick=()=>$('projectImport').click();
+$('projectImport').onchange=()=>{
+ const input=$('projectImport'),f=input.files?.[0];input.value='';
+ if(!f)return;
+ projectRun(async()=>{
+  if(f.size>TableProjects.LIMIT)throw Error('ملف النسخة أكبر من 4 ميغابايت.');
+  const value=TableProjects.decode(await f.text());
+  const meta=await projectStore.save(value);
+  projectNotice('استُوردت النسخة كمشروع منفصل. لم يتغيّر الجدول المفتوح.');
+  try{await projectRefresh(meta.id);}catch{projectNotice('استُورد المشروع. أعد فتح قائمة المشاريع لتحديثها.');}
+ });
+};
+addEventListener('beforeunload',e=>{if(projectDirty()){e.preventDefault();e.returnValue='';}});
 function hasTableData(){return (sheets.length?sheets:[{rows}]).some(s=>s.rows.some(r=>r.some(v=>String(v??'').trim())))}
 function allowReplace(){return !hasTableData()||confirm('استبدال الجدول الحالي؟ صدّره أولًا إذا أردت الاحتفاظ به.')}
 
@@ -147,6 +267,7 @@ function syncActions(){
   for(const id of ['enhanceImage','imageOutput','pdfSheets','activeSheetSelect','manualText']) $(id).disabled=processing;
   document.querySelectorAll('#editor [contenteditable]').forEach(c=>{c.contentEditable=processing?'false':(cellPlainText?'plaintext-only':'true')});
   $('fileActions').hidden=mode==='manual';
+  syncProjects();
   document.querySelectorAll('.tab,.source-pane button:not(#processBtn),input[type=file]').forEach(b=>b.disabled=processing);
 }
 function busy(v){processing=v;$('spin').style.display=v?'inline-block':'none';syncActions();syncEditor();stats()}
@@ -309,7 +430,7 @@ function deleteSelection(kind){
 $('activeSheetSelect').addEventListener('change',()=>{
  if(processing)return;
  sheetIndex=Number($('activeSheetSelect').value);rows=sheets[sheetIndex].rows;
- render();saveDraft(true);
+ changed();render();saveDraft(true);
 });
 function clearAll(){
   if(processing)return;
