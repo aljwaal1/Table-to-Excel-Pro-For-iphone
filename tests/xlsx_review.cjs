@@ -8,10 +8,9 @@ const fs=require('node:fs/promises');
   for(const width of [320,390]){
    const page=await browser.newPage({...devices['iPhone 13'],viewport:{width,height:780},acceptDownloads:true});
    const errors=[];page.on('pageerror',error=>errors.push(error.message));
-   if(process.env.XLSX_PATH)await page.route('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',route=>route.fulfill({path:process.env.XLSX_PATH,contentType:'text/javascript'}));
-   await page.route(/cdn\.jsdelivr\.net.*(tesseract|mammoth)/,route=>route.abort());
-   await page.goto(process.env.URL,{waitUntil:'domcontentloaded'});
-   await page.waitForFunction(()=>!!window.ExcelJS);
+   if(process.env.XLSX_PATH)await page.route('**/vendor/v1/excel/exceljs.min.js',route=>route.fulfill({path:process.env.XLSX_PATH,contentType:'text/javascript'}));
+   await page.goto(process.env.URL,{waitUntil:'load'});
+   assert.equal(await page.evaluate(()=>typeof window.ExcelJS?.Workbook),'function');
    await page.getByRole('button',{name:'نص',exact:true}).click();
    await page.locator('#manualText').fill('مرجع\tالقيمة\tرمز\n0012\t1200.5\t٢٫٥\n۰\t0\t=1+2');
    await page.getByRole('button',{name:'تحويل النص إلى جدول'}).click();

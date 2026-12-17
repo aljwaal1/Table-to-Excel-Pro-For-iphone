@@ -7,7 +7,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from PIL import Image, ImageDraw
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parent.parent
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
@@ -28,7 +28,6 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
-    page.route("https://cdn.jsdelivr.net/**", lambda route: route.fulfill(status=200, content_type="application/javascript", body=""))
     page.goto(url, wait_until="load")
     page.evaluate("""() => {
       window.ocrCalls = [];
@@ -47,7 +46,7 @@ with sync_playwright() as p:
         page.locator("#imageInput").set_input_files({"name": "fixture.png", "mimeType": "image/png", "buffer": buf.getvalue()})
         page.locator("#processBtn").click()
         page.locator("#processBtn").wait_for(state="visible")
-        page.wait_for_function("!document.getElementById('processBtn').disabled")
+        expect(page.locator("#processBtn")).to_be_enabled()
     extract()
     assert "خلايا الشبكة" in page.locator("#status").inner_text()
     assert page.locator("#dataTable tr").evaluate_all(

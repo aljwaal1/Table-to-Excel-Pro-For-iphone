@@ -2,6 +2,14 @@
    PLAYWRIGHT_MODULE may point to an external playwright-core install. */
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
+async function waitFor(page,predicate,ms=30000){
+  const start=Date.now();
+  do {
+    if(await page.evaluate(predicate))return;
+    await new Promise(resolve=>setTimeout(resolve,100));
+  } while(Date.now()-start<ms);
+  throw Error('Timed out waiting for '+predicate);
+}
 (async()=>{
   const browser=await (process.env.WEBKIT?webkit:chromium).launch({
     ...(process.env.WEBKIT?{}:{executablePath:process.env.CHROMIUM||'/usr/bin/chromium'}),
@@ -10,23 +18,12 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core'
   });
   try{
     const ctx=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844}});
-    if(process.env.ASSET_MIRROR){
-      const {ASSETS}=require('../table-offline.js');
-      const {join}=require('node:path');
-      for(const [name,url] of Object.entries(ASSETS)){
-        await ctx.route(url,route=>route.fulfill({
-          path:join(process.env.ASSET_MIRROR,name),
-          contentType:name.endsWith('.gz')?'application/gzip':'application/javascript',
-          headers:{'access-control-allow-origin':'*'}
-        }));
-      }
-    }
     const page=await ctx.newPage();
     await page.goto(process.env.APP_URL||'http://127.0.0.1:18761/app/');
-    await page.waitForFunction(()=>navigator.serviceWorker.controller);
+    await waitFor(page,()=>!!navigator.serviceWorker.controller);
     await page.locator('.options-stack').filter({has:page.locator('#offlineInstall')}).locator('summary').click();
     await page.locator('#offlineInstall').click();
-    await page.waitForFunction(()=>document.getElementById('offlineStatus').textContent.includes('متاحة حاليًا'),{},{timeout:120000});
+    await waitFor(page,()=>document.getElementById('offlineStatus').textContent.includes('متاحة حاليًا'),120000);
     assert.equal(await page.evaluate(()=>TableOffline.isReady()),true);
     await ctx.unrouteAll();
     await ctx.setOffline(true);
@@ -43,7 +40,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core'
       });
       try{
         const {data:{text}}=await worker.recognize(canvas);
-        const pdf=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+        const pdf=await import(new URL('./vendor/v1/pdf/pdf.min.mjs',document.baseURI));
         return [text.trim(),typeof ExcelJS.Workbook,typeof mammoth.extractRawText,typeof pdf.getDocument,await TableOffline.isReady()];
       }finally{await worker.terminate();}
     });
@@ -55,14 +52,14 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core'
       await page.locator('#pdfSheets').check();
       await page.locator('#pdfInput').setInputFiles(join(process.env.DOCUMENT_FIXTURES,'fixture.pdf'));
       await page.locator('#processBtn').click();
-      await page.waitForFunction(()=>!document.getElementById('processBtn').disabled);
+      await waitFor(page,()=>!document.getElementById('processBtn').disabled);
       assert.match(await page.locator('#status').textContent(),/تم استخراج 2/);
       await page.locator('#activeSheetSelect').selectOption('1');
       assert.match(await page.locator('#dataTable tbody').textContent(),/Code2/);
       await page.locator('[data-mode="word"]').click();
       await page.locator('#wordInput').setInputFiles(join(process.env.DOCUMENT_FIXTURES,'fixture.docx'));
       await page.locator('#processBtn').click();
-      await page.waitForFunction(()=>!document.getElementById('processBtn').disabled);
+      await waitFor(page,()=>!document.getElementById('processBtn').disabled);
       assert.match(await page.locator('#status').textContent(),/بيانات Word/);
       assert.match(await page.locator('#dataTable tbody').textContent(),/Code25/);
       const downloaded=page.waitForEvent('download');await page.locator('#exportExcel').click();

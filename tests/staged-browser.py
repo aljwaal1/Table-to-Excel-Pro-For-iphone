@@ -1,4 +1,4 @@
-"""Mobile WebKit integration. Uses the pinned real ExcelJS bundle and mocked OCR/vision transport."""
+"""Mobile WebKit integration. Uses the pinned real ExcelJS bundle and mocked OCR results."""
 import io
 import os
 import threading
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 from PIL import Image
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parent.parent
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
@@ -25,12 +25,11 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={"width":320,"height":720},is_mobile=True,has_touch=True,service_workers="block")
     errors=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
-    page.route("https://cdn.jsdelivr.net/**",lambda r:r.fulfill(status=200,content_type="text/javascript",path=os.environ["EXCELJS_DIR"]) if "/exceljs@" in r.request.url else r.fulfill(status=200,content_type="text/javascript",body=""))
     seen=[]
-    def intercept(r):
-        seen.append(r.request.method)
-        r.fulfill(status=200,headers={"access-control-allow-origin":"*","access-control-allow-headers":"authorization,content-type","access-control-allow-methods":"POST,OPTIONS"},json={"rows":[["الصنف","السعر"],["قلم","3"]]})
-    page.route("https://example.com/table",intercept)
+    def forbid_external(route):
+        seen.append(route.request.url)
+        route.abort()
+    page.route("https://**/*",forbid_external)
     page.goto(f"http://127.0.0.1:{server.server_port}/")
     assert not errors, errors
     assert page.evaluate("document.documentElement.scrollWidth")<=320
@@ -43,7 +42,7 @@ with sync_playwright() as p:
     page.locator("#imageOutput").select_option("sheets")
     page.locator("#imageInput").set_input_files([image("one.png","white"),{"name":"broken.png","mimeType":"image/png","buffer":b"bad"},image("three.png","gray")])
     page.locator("#processBtn").click()
-    page.wait_for_function("!document.querySelector('#processBtn').disabled")
+    expect(page.locator("#processBtn")).to_be_enabled()
     assert "2 من 3" in page.locator("#status").inner_text()
     page.locator("#activeSheetSelect").select_option("1")
     first=page.locator("#dataTable tbody td").nth(0)
@@ -65,23 +64,8 @@ with sync_playwright() as p:
     page.reload()
     assert page.locator("#activeSheetSelect").input_value()=="1"
     assert first.inner_text()=="009"
-    # Optional cloud recognition sends no request when the dialog is dismissed.
-    page.locator("#imageInput").set_input_files(image("single.png","white"))
-    page.get_by_text("الوضع الفائق (AI Vision)",exact=True).click()
-    page.locator("#visionEnabled").check()
-    page.locator("#visionEndpoint").fill("https://example.com/table")
-    page.locator("#visionToken").fill("x"*43)
-    dismiss=lambda d:d.dismiss()
-    page.on("dialog",dismiss)
-    page.locator("#processBtn").click()
-    page.wait_for_function("!document.querySelector('#processBtn').disabled")
-    assert seen==[] and first.inner_text()=="009"
-    page.remove_listener("dialog",dismiss)
-    page.on("dialog",lambda d:d.accept())
-    page.locator("#processBtn").click()
-    page.wait_for_function("!document.querySelector('#processBtn').disabled")
-    assert "POST" in seen and "بالذكاء الاصطناعي" in page.locator("#status").inner_text()
-    assert not page.evaluate("JSON.stringify(localStorage).includes('xxxxxxxx')")
+    assert not seen, seen
+    assert page.locator('#visionEnabled').count()==0
     # Synthetic ClipboardEvent verifies routing independently of iOS permission UI.
     page.evaluate("""() => {const dt=new DataTransfer();
      dt.items.add(new File([new Uint8Array([1,2,3])],'pasted.png',{type:'image/png'}));
@@ -89,4 +73,4 @@ with sync_playwright() as p:
     assert "pasted.png" in page.locator("#status").inner_text()
     assert not errors,errors
     browser.close()
-print("Mobile browser 320px: batch order/partial failure, undo/redo, restored sheets, real XLSX, consent, mock vision, paste.")
+print("Mobile browser 320px: batch order/partial failure, undo/redo, restored sheets, real XLSX, local-only, paste.")

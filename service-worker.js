@@ -1,12 +1,11 @@
 'use strict';
 importScripts('./table-offline.js');
-const {ASSETS,CACHE:ENGINE,PATH,key} = TableOfflineConfig;
+const {ASSETS,CACHE:ENGINE,key} = TableOfflineConfig;
 const PREFIX = 'smart-table-shell-';
-const CACHE = PREFIX + 'v9-advanced-tables';
-const SHELL = ['./index.html','./table-draft.js','./ocr-grid.js','./table-offline.js','./table-workbook.js','./table-editor.js','./table-batch.js','./table-vision.js','./manifest.json','./icon-192.png','./icon-512.png'];
+const CACHE = PREFIX + 'v10-local-private';
+const SHELL = ['./index.html','./table-draft.js','./ocr-grid.js','./table-offline.js','./table-workbook.js','./table-editor.js','./table-batch.js','./manifest.json','./icon-192.png','./icon-512.png'];
 const base = self.registration.scope;
-const byRoute = new Map(Object.entries(ASSETS).map(([name,url])=>[key(name,base),url]));
-const byCDN = new Map(Object.entries(ASSETS).map(([name,url])=>[url,key(name,base)]));
+const byRoute = new Set(Object.keys(ASSETS).map(name=>key(name,base)));
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -21,15 +20,7 @@ self.addEventListener('fetch', event => {
     event.respondWith((async()=>{
       const cache=await caches.open(ENGINE);
       const hit=await cache.match(url.href);
-      const resource=hit||await fetch(byRoute.get(url.href),{mode:'cors',credentials:'omit',redirect:'error'});
-      return new Response(resource.body,{status:resource.status,headers:{'content-type':resource.headers.get('content-type')||'application/octet-stream'}});
-    })());
-    return;
-  }
-  if(byCDN.has(url.href)){
-    event.respondWith((async()=>{
-      const cache=await caches.open(ENGINE);
-      return await cache.match(byCDN.get(url.href))||fetch(req);
+      return hit||fetch(req);
     })());
     return;
   }

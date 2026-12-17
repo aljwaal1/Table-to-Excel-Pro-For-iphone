@@ -1,33 +1,29 @@
 (function(root){
   'use strict';
-  const npm='https://cdn.jsdelivr.net/npm/';
-  const lang='https://tessdata.projectnaptha.com/4.0.0_fast/';
-  const core=npm+'tesseract.js-core@5.1.1';
-  const worker=npm+'tesseract.js@5.1.1/dist/worker.min.js';
-  const CACHE='smart-table-engine-v1';
-  const PATH='offline-assets/';
-  const ASSETS=Object.freeze({
-    'ocr/tesseract.min.js':npm+'tesseract.js@5.1.1/dist/tesseract.min.js',
-    'ocr/worker.min.js':worker,
-    'core/tesseract-core-lstm.wasm.js':core+'/tesseract-core-lstm.wasm.js',
-    'core/tesseract-core-simd-lstm.wasm.js':core+'/tesseract-core-simd-lstm.wasm.js',
-    'lang/ara.traineddata.gz':lang+'ara.traineddata.gz',
-    'lang/eng.traineddata.gz':lang+'eng.traineddata.gz',
-    'excel/exceljs.min.js':npm+'exceljs@4.4.0/dist/exceljs.min.js',
-    'word/mammoth.browser.min.js':npm+'mammoth@1.8.0/mammoth.browser.min.js',
-    'pdf/pdf.min.mjs':npm+'pdfjs-dist@4.10.38/build/pdf.min.mjs',
-    'pdf/pdf.worker.min.mjs':npm+'pdfjs-dist@4.10.38/build/pdf.worker.min.mjs'
-  });
+  const CACHE='smart-table-engine-local-v1';
+  const PATH='vendor/v1/';
+  const ASSETS=Object.freeze(Object.fromEntries([
+    'ocr/tesseract.min.js',
+    'ocr/worker.min.js',
+    'core/tesseract-core-lstm.wasm.js',
+    'core/tesseract-core-simd-lstm.wasm.js',
+    'lang/ara.traineddata.gz',
+    'lang/eng.traineddata.gz',
+    'excel/exceljs.min.js',
+    'word/mammoth.browser.min.js',
+    'pdf/pdf.min.mjs',
+    'pdf/pdf.worker.min.mjs',
+  ].map(name=>[name,'./'+PATH+name])));
   const key=(name,base)=>new URL(PATH+name,base).href;
   function createOffline({open,fetcher,controller,base}){
     const entries=Object.entries(ASSETS);
     let installing;
     return {
       get ocrOptions(){
-        return controller()?{
+        return {
           workerPath:key('ocr/worker.min.js',base),workerBlobURL:false,
           corePath:key('core/',base),langPath:key('lang/',base)
-        }:{workerPath:worker,corePath:core,langPath:lang};
+        };
       },
       async isReady(){
         if(!controller())return false;
@@ -48,7 +44,7 @@
               const abort=new AbortController();
               const timer=setTimeout(()=>abort.abort(),60000);
               try{
-                const response=await fetcher(url,{mode:'cors',credentials:'omit',redirect:'error',signal:abort.signal});
+                const response=await fetcher(target,{mode:'cors',credentials:'omit',redirect:'error',signal:abort.signal});
                 if(!response.ok||response.status===206||response.type==='opaque')throw Error('تعذّر تنزيل '+name);
                 await cache.put(target,response);
               }finally{clearTimeout(timer);}
