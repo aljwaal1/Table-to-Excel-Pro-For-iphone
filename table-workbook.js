@@ -39,7 +39,7 @@
     if (!Array.isArray(sheets) || !sheets.length || sheets.length > 30) throw new RangeError('Invalid sheet count');
     const workbook = new ExcelJS.Workbook(), used = new Set();
     let cells = 0;
-    sheets.forEach(({name, rows}, index) => {
+    sheets.forEach(({name, rows, textColumns}, index) => {
       if (!Array.isArray(rows) || !rows.length || rows.length > 10000) throw new RangeError('Invalid row count');
       let cols = 0, rtl = direction === 'rtl';
       for (const row of rows) {
@@ -54,12 +54,13 @@
       cells += cols * rows.length;
       if (!cols || cells > 200000) throw new RangeError('Workbook is too large');
       const ws = workbook.addWorksheet(sheetName(name, index, used), {views:[{state:'frozen',ySplit:1,rightToLeft:rtl}]});
+      const locked = new Set(Array.isArray(textColumns) ? textColumns.filter(c=>Number.isInteger(c) && c>=0 && c<cols) : []);
       const width = Array(cols).fill(12), kinds = Array(cols).fill(0), sums = Array(cols).fill(0);
       rows.forEach((row, r) => {
         const excelRow = ws.getRow(r + 1);
         for (let c = 0; c < cols; c++) {
           const s = String(row[c] ?? '');
-          const value = r && !allText ? typed(s) : s;
+          const value = r && !allText && !locked.has(c) ? typed(s) : s;
           const cell = excelRow.getCell(c + 1);
           if (s !== '') cell.value = value;
           if (value instanceof Date) cell.numFmt = 'yyyy-mm-dd';

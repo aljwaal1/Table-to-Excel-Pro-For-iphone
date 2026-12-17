@@ -18,3 +18,16 @@ test('safe conversions and workbook caps without a dependency',()=>{
  a.throws(()=>build({Workbook:class{}},Array(31).fill({})),RangeError);
  a.throws(()=>build({Workbook:class{}},[{rows:[Array(257)]}]),RangeError);
 });
+test('chosen identifier columns stay textual without stopping amount totals or changing other sheets',{skip:!ExcelJS},async()=>{
+ const input=[{name:'عقود',rows:[['حساب','مرجع','مبلغ'],['12345','2026-12-17','25'],['67890','4','-4']],textColumns:[0,1,999,-1,'2']},{name:'قيم',rows:[['قيمة'],['12345']]}];
+ const w=build(ExcelJS,input,{totals:true});
+ const read=new ExcelJS.Workbook();await read.xlsx.load(await w.xlsx.writeBuffer());
+ const [contracts,values]=read.worksheets;
+ a.equal(contracts.getCell('A2').value,'12345');
+ a.equal(contracts.getCell('B2').value,'2026-12-17');
+ a.equal(contracts.getCell('C2').value,25);
+ a.equal(contracts.getCell('C4').formula,'SUM(C2:C3)');
+ a.equal(contracts.getCell('C4').value.result,21);
+ a.equal(values.getCell('A2').value,12345);
+ a.deepEqual(input[0].textColumns,[0,1,999,-1,'2']);
+});
