@@ -1,0 +1,13 @@
+name = "explapp-push-pilot"
+main = "cloudflare-push-worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[[d1_databases]]
+binding = "PUSH_DB"
+database_name = "explapp-push-pilot"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Enable only after testing, setting secrets, and confirming the Free plan:
+# [triggers]
+# crons = ["0 * * * *"]

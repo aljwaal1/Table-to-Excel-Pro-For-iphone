@@ -1,0 +1,8 @@
+{
+  "name": "explapp-push-pilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test handler.test.mjs"},
+  "dependencies": {"@block65/webcrypto-web-push": "2.0.0"}
+}

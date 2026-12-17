@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  endpoint TEXT PRIMARY KEY,
+  app TEXT NOT NULL,
+  token_hash TEXT NOT NULL,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  hour_utc INTEGER NOT NULL CHECK (hour_utc BETWEEN 0 AND 23),
+  last_slot INTEGER NOT NULL DEFAULT -1
+) STRICT;
