@@ -70,11 +70,36 @@
       }
       return lines;
     };
-    const xs=peaks(vx,h*.43),ys=peaks(hy,w*.45);
-    if(xs.length<3||ys.length<3||xs.length>45||ys.length>130)return null;
-    if(xs.at(-1)-xs[0]<w*.45||ys.at(-1)-ys[0]<h*.35)return null;
-    if(xs.some((v,i)=>i&&v-xs[i-1]<Math.max(10,w*.009))||ys.some((v,i)=>i&&v-ys[i-1]<Math.max(8,h*.006)))return null;
-    return {xs,ys};
+    function plausible(xs,ys){
+      if(xs.length<3||ys.length<3||xs.length>45||ys.length>130)return false;
+      if(xs.at(-1)-xs[0]<Math.max(48,w*.20)||ys.at(-1)-ys[0]<Math.max(32,h*.18))return false;
+      if(xs.some((v,i)=>i&&v-xs[i-1]<Math.max(10,w*.009))||ys.some((v,i)=>i&&v-ys[i-1]<Math.max(8,h*.006)))return false;
+      const near=(x,y,dx,dy)=>{
+        for(let a=Math.max(0,x-dx);a<=Math.min(w-1,x+dx);a++)
+          for(let b=Math.max(0,y-dy);b<=Math.min(h-1,y+dy);b++)
+            if(gray[b*w+a]<95)return true;
+        return false;
+      };
+      const x0=xs[0], x1=xs.at(-1), y0=ys[0], y1=ys.at(-1);
+      const covers=(start,end,hasInk)=>{
+        let ink=0,n=0;
+        const step=Math.max(1,Math.floor((end-start)/350));
+        for(let i=start;i<=end;i+=step){n++;if(hasInk(i))ink++}
+        return ink>=n*.62;
+      };
+      // Measure rule continuity inside the candidate table, not the full photograph.
+      if(!xs.every(x=>covers(y0,y1,y=>near(x,y,1,0)))||
+         !ys.every(y=>covers(x0,x1,x=>near(x,y,0,1)))) return false;
+      // Reject disjoint margin rules or paragraphs with unrelated tall glyphs.
+      let crossings=0;
+      for(const x of xs)for(const y of ys)if(near(x,y,2,2))crossings++;
+      return crossings>=xs.length*ys.length*.65;
+    }
+    for(const [vertical,horizontal] of [[.43,.45],[.30,.32],[.21,.22]]){
+      const xs=peaks(vx,Math.max(16,h*vertical)),ys=peaks(hy,Math.max(24,w*horizontal));
+      if(plausible(xs,ys))return {xs,ys};
+    }
+    return null;
   }
   function eraseRules(gray,w,h,grid){
     const out=new Uint8ClampedArray(gray);

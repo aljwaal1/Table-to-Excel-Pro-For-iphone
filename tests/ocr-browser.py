@@ -15,12 +15,18 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_port}/"
 # Its OCR geometry is at the app's 2.25× scale. This test uses fake OCR
 # output intentionally so that image wiring and fallback are deterministic.
-im = Image.new("RGB", (480, 300), "#fff")
+im = Image.new("RGB", (640, 480), "#fff")
 ink = ImageDraw.Draw(im)
-for x in (20, 160, 310, 450):
-    ink.line((x, 20, x, 280), fill="black", width=2)
-for y in (20, 100, 190, 280):
-    ink.line((20, y, 450, y), fill="black", width=2)
+# The inset table occupies less than one third of the page height, with
+# rule gaps comparable to low-contrast seams in a photograph.
+for x in (170, 263, 355, 446):
+    for y in range(142, 290):
+        if y % 29 < 23:
+            ink.line((x, y, x + 1, y), fill="black")
+for y in (142, 194, 238, 289):
+    for x in range(170, 447):
+        if x % 31 < 25:
+            ink.line((x, y, x, y + 1), fill="black")
 buf = io.BytesIO()
 im.save(buf, format="PNG")
 with sync_playwright() as p:
@@ -37,9 +43,9 @@ with sync_playwright() as p:
         return {setParameters:async()=>{},terminate:async()=>{ocrCalls.at(-1).closed=true},
           recognize:async()=>{options.logger({status:'recognizing text',progress:.5});return {data:{
             text:'الصنف  الكمية  السعر\\nدفتر    ١٠\\nقلم  ٢  ٣',confidence:91,
-            words:[word(340,40,'الصنف'),word(190,40,'الكمية'),word(60,40,'السعر'),
-              word(340,130,'دفتر'),word(60,130,'١٠'),
-              word(340,220,'قلم'),word(190,220,'٢'),word(60,220,'٣')]
+            words:[word(379,155,'الصنف'),word(289,155,'الكمية'),word(192,155,'السعر'),
+              word(379,210,'دفتر'),word(192,210,'١٠'),
+              word(379,253,'قلم'),word(289,253,'٢'),word(192,253,'٣')]
           }}}};}};
     }""")
     def extract():
