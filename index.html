@@ -63,12 +63,12 @@ body.explapp-shell{padding:0}
 @supports (height:100dvh){.explapp-shell .tablebox{max-height:55dvh}}
 .cell-find{margin-block:.8rem;display:grid;gap:.4rem}.cell-find input{width:100%;font-size:16px}.cell-find .find-actions{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.cell-find button{min-height:44px}.cell-find output{min-block-size:1.25em}[data-find-hit]{box-shadow:inset 0 -4px #cc8912}
 </style>
-</head>
+<link rel="stylesheet" href="./explapp-reminders.css"><script defer src="./explapp-reminders.js"></script></head>
 <body class="explapp-shell" data-explapp-theme="light">
 <div class="wrap">
 <header class="hero"><div class="hero-title"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="5"/><path d="M8 20h32M8 29h32M19 20v18M30 20v18M15 15h9"/></svg><div><span>استخراج وتحرير محلي</span><h1>الجداول الذكية Pro</h1><p>أدخل بياناتك، راجعها، وصدّرها إلى Excel.</p></div></div></header>
 <section class="card project-box" id="projectBox" aria-labelledby="projectHeading">
-<h2 id="projectHeading">مساحة المشاريع</h2>
+<h2 id="projectHeading">مساحة المشاريع</h2><button type="button" class="secondary" data-explapp-reminder data-reminder-title="متابعة العمل على جدول">تذكير على الآيفون</button>
 <p class="small" id="projectCurrent">جدول مؤقت · لم يُفتح مشروع</p>
 <p class="small" id="projectDirty" hidden>تغييرات غير محفوظة في المشروع</p>
 <details id="projectSection"><summary>إدارة المشاريع والنسخ الاحتياطية</summary>

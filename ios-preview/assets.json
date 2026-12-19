@@ -7,6 +7,8 @@
     "icon-192.png",
     "icon-512.png",
     "index.html",
+    "explapp-reminders.js",
+    "explapp-reminders.css",
     "manifest.json",
     "ocr-grid.js",
     "service-worker.js",
