@@ -61,6 +61,7 @@ body.explapp-shell{padding:0}
 .explapp-shell .wrap{width:100%}
 .explapp-shell [contenteditable]:focus-visible{outline:2px solid var(--x-accent);outline-offset:-2px}
 @supports (height:100dvh){.explapp-shell .tablebox{max-height:55dvh}}
+.cell-find{margin-block:.8rem;display:grid;gap:.4rem}.cell-find input{width:100%;font-size:16px}.cell-find .find-actions{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.cell-find button{min-height:44px}.cell-find output{min-block-size:1.25em}[data-find-hit]{box-shadow:inset 0 -4px #cc8912}
 </style>
 </head>
 <body class="explapp-shell" data-explapp-theme="light">
@@ -93,7 +94,7 @@ body.explapp-shell{padding:0}
 <section class="card" aria-labelledby="editorTitle"><h2 id="editorTitle">2. راجع الجدول</h2><div class="grid"><div class="stat"><b id="rowsStat">0</b><span>صفوف</span></div><div class="stat"><b id="colsStat">0</b><span>أعمدة</span></div><div class="stat"><b id="numsStat">0</b><span>أرقام</span></div><div class="stat"><b id="emptyStat">0</b><span>فراغات</span></div></div>
 <div id="emptyTable" class="empty-table"><strong>لا يوجد جدول بعد</strong><p class="small">استخرج البيانات أولًا، أو ابدأ بجدول فارغ.</p><button class="secondary" onclick="startEmpty()">ابدأ جدولًا فارغًا</button></div>
 <div class="small" id="legacyDraftBox"><label><input id="retainDraft" type="checkbox"> تذكّر الجدول الحالي على هذا الجهاز</label><p id="draftStatus" role="status" aria-live="polite">اختياري. لا يُحفظ الملف الأصلي أو الصورة.</p></div>
-<div id="editor" hidden><div class="options-stack" id="sheetPicker" hidden><label for="activeSheetSelect">الورقة التي تراجعها</label><select id="activeSheetSelect"></select></div><div class="editor-actions"><button class="good" onclick="addRow()">+ صف</button><button class="good" onclick="addCol()">+ عمود</button><button class="light" id="deleteRow" onclick="deleteSelection('row')" disabled>حذف الصف المحدد</button><button class="light" id="deleteColumn" onclick="deleteSelection('column')" disabled>حذف العمود المحدد</button><button class="secondary" id="undoDeletion" onclick="restoreEdit('undo')" disabled>تراجع</button><button class="secondary" id="redoEdit" onclick="restoreEdit('redo')" disabled>إعادة</button></div><p id="tableHelp" class="small">اضغط خلية لتعديلها أو تحديد صفها وعمودها. يبقى صف العناوين محفوظًا عند حذف صف.</p><div class="small selection-status" role="status" id="tableSelection">اختر خلية من الجدول.</div><div class="tablebox" role="region" aria-label="الجدول القابل للتعديل" tabindex="0"><table id="dataTable" aria-describedby="tableHelp"><thead></thead><tbody></tbody></table></div>
+<div id="editor" hidden><div class="cell-find"><label for="cellFind">ابحث داخل الورقة الحالية</label><input type="search" autocomplete="off" id="cellFind" placeholder="قيمة أو عنوان عمود"><div class="find-actions"><button type="button" id="findPrev" disabled>السابق</button><button type="button" id="findNext" disabled>التالي</button><button type="button" id="findEdit" disabled>تعديل النتيجة</button></div><output id="findStatus" aria-live="polite"></output></div><div class="options-stack" id="sheetPicker" hidden><label for="activeSheetSelect">الورقة التي تراجعها</label><select id="activeSheetSelect"></select></div><div class="editor-actions"><button class="good" onclick="addRow()">+ صف</button><button class="good" onclick="addCol()">+ عمود</button><button class="light" id="deleteRow" onclick="deleteSelection('row')" disabled>حذف الصف المحدد</button><button class="light" id="deleteColumn" onclick="deleteSelection('column')" disabled>حذف العمود المحدد</button><button class="secondary" id="undoDeletion" onclick="restoreEdit('undo')" disabled>تراجع</button><button class="secondary" id="redoEdit" onclick="restoreEdit('redo')" disabled>إعادة</button></div><p id="tableHelp" class="small">اضغط خلية لتعديلها أو تحديد صفها وعمودها. يبقى صف العناوين محفوظًا عند حذف صف.</p><div class="small selection-status" role="status" id="tableSelection">اختر خلية من الجدول.</div><div class="tablebox" role="region" aria-label="الجدول القابل للتعديل" tabindex="0"><table id="dataTable" aria-describedby="tableHelp"><thead></thead><tbody></tbody></table></div>
 <details class="editor-more"><summary>خيارات الجدول</summary><div class="row"><button class="secondary" onclick="smartFix()">تنظيف تنسيق النص والأرقام</button><button class="danger" onclick="clearAll()">مسح العمل الحالي</button></div></details></div></section>
 <section class="card" aria-labelledby="exportTitle"><h2 id="exportTitle">3. احفظ النتيجة</h2><p class="small">راجع كيف ستظهر القيم في Excel قبل التنزيل.</p><div id="excelReview" class="excel-review" hidden><label for="excelMode">طريقة حفظ الخلايا في Excel</label><select id="excelMode"><option value="auto">أرقام وتواريخ واضحة عند الإمكان</option><option value="text">كل الخلايا نصًا</option></select><details id="excelTextOptions"><summary>تصدير أعمدة مختارة كنص</summary><p class="small">مفيد لأرقام الحسابات والمراجع التي تشبه تاريخًا. الاختيار للورقة الحالية والتصدير الآن فقط؛ لا يغيّر خلايا الجدول أو ملف CSV، ولا يُحفظ في المشروع.</p><div id="excelTextColumns" role="group" aria-label="أعمدة الورقة التي ستُصدّر كنص"></div></details><label class="ocr-option"><input id="excelTotals" type="checkbox"> إضافة إجماليات للأعمدة الرقمية فقط</label><p id="excelPreview" class="small" role="status"></p></div><div class="export-actions"><button id="exportExcel" onclick="exportXLSX()" disabled>تنزيل Excel</button><button id="shareExcel" class="secondary" onclick="exportXLSX(true)" disabled>مشاركة Excel</button><button id="exportCsv" class="secondary" onclick="exportCSV()" disabled>CSV</button><button id="copyButton" class="light" onclick="copyTable()" disabled>نسخ</button></div><div id="exportStatus" role="status" aria-live="polite" class="small"></div></section>
 <details class="card app-help"><summary>استخدام التطبيق على iPhone وبدون اتصال</summary><p class="small">من Safari اختر «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». بعد تحميل التطبيق أول مرة، يمكنك إدخال النص وتصديره بصيغة CSV دون اتصال. نزّل حزمة العمل دون اتصال لتحويل الصور والملفات وتصدير Excel بدون إنترنت. تُحمّل المحركات من موقع التطبيق نفسه ولا تُرفع ملفاتك خارج جهازك ولا يوجد تنبيه في الخلفية لهذا التطبيق.</p></details>
@@ -104,6 +105,7 @@ body.explapp-shell{padding:0}
 <script src="./ocr-grid.js"></script>
 <script src="./table-workbook.js"></script>
 <script src="./table-editor.js"></script>
+<script src="./table-find.js"></script>
 <script src="./table-batch.js"></script>
 <script src="./table-offline.js"></script>
 <script>
@@ -114,7 +116,7 @@ const textColumnsByRows=new WeakMap(), noLockedColumns=new Set();
 let exportColumnsView=null,exportColumnsFingerprint='';
 function lockedColumns(table){return textColumnsByRows.get(table)||noLockedColumns}
 function exportOptionsChanged(){
- exportOptionsRevision++;readyShare=null;$('shareExcel').textContent='مشاركة Excel';setExportStatus('');stats();
+ exportOptionsRevision++;readyShare=null;$('shareExcel').textContent='مشاركة Excel';setExportStatus('');stats();findIndex=-1;updateFind();
 }
 function syncTextColumns(){
  const head=rows[0]||[],host=$('excelTextColumns'),all=$('excelMode').value==='text';
@@ -360,7 +362,7 @@ function editable(cell,value,set,row,column){
   cell.addEventListener('input',()=>{
     if(processing)return;
     if(!recorded){recordEdit();recorded=true}else changed();
-    markCell(cell,row,column);set(cell.textContent);queueStats();queueDraft();
+    markCell(cell,row,column);set(cell.textContent);queueStats();queueDraft();queueFind();
   });
   cell.addEventListener('blur',()=>{
     if(!recorded)return;
@@ -375,6 +377,26 @@ function editable(cell,value,set,row,column){
   });
   cell.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cell.blur()}});
 }
+let findIndex=-1,findCell=null,findFrame=null;
+function locateCell(r,c){const t=$('dataTable');return (r===0?t.tHead.rows[0]:t.tBodies[0].rows[r-1])?.cells[c]}
+function updateFind(step=0,scroll=false){
+ const term=$('cellFind').value, matches=processing?[]:TableFind.find(rows,term);
+ findCell?.removeAttribute('data-find-hit');findCell=null;
+ if(!matches.length){findIndex=-1;}else{
+  findIndex=step&&findIndex>=0?(findIndex+step+matches.length)%matches.length:Math.min(Math.max(0,findIndex),matches.length-1);
+  findCell=locateCell(...matches[findIndex]);findCell?.setAttribute('data-find-hit','');
+  if(scroll)findCell?.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ for(const id of ['findPrev','findNext'])$(id).disabled=matches.length<2;
+ $('findEdit').disabled=!findCell;
+ $('findStatus').textContent=term.trim()?(matches.length?(findIndex+1)+' من '+matches.length:'لا توجد نتيجة في هذه الورقة.'):'';
+}
+function queueFind(){if(!$('cellFind').value||findFrame!==null)return;findFrame=requestAnimationFrame(()=>{findFrame=null;updateFind()})}
+$('cellFind').addEventListener('input',()=>{findIndex=-1;queueFind();if(!$('cellFind').value)updateFind()});
+$('cellFind').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();updateFind(e.shiftKey?-1:1,true)}});
+$('findPrev').onclick=()=>updateFind(-1,true);
+$('findNext').onclick=()=>updateFind(1,true);
+$('findEdit').onclick=()=>{if(!processing&&findCell){findCell.focus();findCell.scrollIntoView({block:'nearest',inline:'nearest'})}};
 function render(){
   activeCell=null;syncEditor('اختر خلية من الجدول.');
   const thead=$('dataTable').tHead,tbody=$('dataTable').tBodies[0];

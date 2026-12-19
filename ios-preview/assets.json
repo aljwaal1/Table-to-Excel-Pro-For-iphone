@@ -13,6 +13,7 @@
     "table-batch.js",
     "table-draft.js",
     "table-editor.js",
+    "table-find.js",
     "table-offline.js",
     "table-projects.js",
     "table-workbook.js",
